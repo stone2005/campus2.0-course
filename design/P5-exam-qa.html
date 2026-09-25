@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>P5 · AI 问答展开态（真题库内嵌）</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  body{margin:0;font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14px;line-height:1.6;}
+  .nav{height:var(--nav-h);background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 32px;gap:26px;}
+  .logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;}
+  .logo .mark{width:28px;height:28px;border-radius:var(--r-sm);background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;}
+  .nav a{color:var(--ink-2);text-decoration:none;}
+  .nav a.on{color:var(--brand);font-weight:600;}
+  .wrap{max-width:760px;margin:0 auto;padding:24px 32px 64px;display:flex;flex-direction:column;gap:16px;}
+  .back{font-size:12.5px;}
+  .back a{color:var(--brand);text-decoration:none;}
+  .docbar{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:10px 16px;}
+  .docbar .file{width:28px;height:34px;border-radius:4px;background:#FDECEC;display:flex;align-items:flex-end;justify-content:center;font-size:8px;color:#C0392B;font-weight:700;padding-bottom:2px;}
+  .docbar b{font-size:13px;display:block;}
+  .docbar .meta{font-size:11px;color:var(--ink-3);}
+  .docbar .tag{margin-left:auto;font-size:11px;color:#534AB7;background:#EEEDFE;padding:2px 10px;border-radius:var(--r-pill);}
+  .msg{display:flex;gap:10px;max-width:88%;}
+  .msg .av{width:30px;height:30px;border-radius:50%;flex:0 0 30px;display:flex;align-items:center;justify-content:center;font-size:13px;}
+  .msg.user{align-self:flex-end;flex-direction:row-reverse;}
+  .msg.user .av{background:var(--brand-soft);}
+  .msg.ai .av{background:linear-gradient(135deg,#7F77DD,#2F6BFF);color:#fff;}
+  .bubble{padding:11px 15px;border-radius:var(--r-md);font-size:13px;}
+  .msg.user .bubble{background:var(--brand);color:#fff;border-top-right-radius:4px;}
+  .msg.ai .bubble{background:var(--card);border:1px solid var(--line);border-top-left-radius:4px;flex:1;}
+  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+  .kpi{background:var(--bg);border-radius:8px;padding:8px 12px;font-size:12px;}
+  .kpi b{color:var(--brand-deep);}
+  .quote{margin-top:10px;background:#FAFAFB;border-left:3px solid #D9DCE3;padding:8px 12px;font-size:12px;color:var(--ink-2);border-radius:0 8px 8px 0;}
+  .ref{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);font-size:11.5px;color:var(--ink-3);}
+  .ref a{color:var(--brand);text-decoration:none;}
+  .fallback{color:var(--ink-2);}
+  .inputbar{position:sticky;bottom:0;background:var(--bg);padding:12px 0 4px;}
+  .inputbar .inner{display:flex;gap:10px;}
+  .inputbar input{flex:1;height:42px;border-radius:var(--r-md);border:1px solid var(--line);background:var(--card);padding:0 16px;font-size:13.5px;outline:none;}
+  .inputbar button{height:42px;padding:0 22px;border:none;border-radius:var(--r-md);background:var(--brand);color:#fff;font-size:13.5px;font-weight:600;cursor:pointer;}
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <div class="logo"><div class="mark">校</div>校内网 2.0</div>
+  <a href="P1-home.html">首页</a>
+  <a href="P2-app-center.html">应用中心</a>
+  <a href="P4-exam-lib.html" class="on">真题库</a>
+  <a href="P7-community.html">校园社区</a>
+  <div style="margin-left:auto;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-2);cursor:pointer;padding:7px 14px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--card);">🏫 中山大学 ▾</div>
+</div>
+
+<div class="wrap">
+  <div class="back"><a href="P4-exam-lib.html">‹ 返回真题库</a></div>
+
+  <div class="docbar">
+    <div class="file">PDF</div>
+    <div><b>数据结构 · 2025 春期末</b><span class="meta">共 4 页 ｜ 已建立内容索引</span></div>
+    <span class="tag">✨ 就这份提问</span>
+  </div>
+
+  <div class="msg user"><div class="av">🙂</div><div class="bubble">这份卷子最后一题考了什么？难不难？</div></div>
+
+  <div class="msg ai">
+    <div class="av">🤖</div>
+    <div class="bubble">
+      最后一题（第 5 大题，14 分）是<b>算法设计题</b>：
+      <div class="quote">「给定一棵二叉排序树，设计算法求第 k 小的元素，要求平均时间复杂度优于 O(n)……」</div>
+      考点：中序遍历性质 + 计数剪枝。属于<b>中上难度</b>——2024 秋同类题得分率约 41%。
+      <div class="kpis">
+        <div class="kpi">📊 题型分布：选择 30% ｜ 填空 20% ｜ <b>算法设计 35%</b></div>
+        <div class="kpi">📚 对应章节：<b>第 6 章 树与二叉树</b>（本卷占 4 题）</div>
+      </div>
+      <div class="ref">📎 依据：<a href="#">数据结构 2025 春期末 · 第 4 页第 5 大题原文</a></div>
+    </div>
+  </div>
+
+  <div class="msg user"><div class="av">🙂</div><div class="bubble">帮我找一下有大题答案解析的操作系统卷子</div></div>
+
+  <div class="msg ai">
+    <div class="av">🤖</div>
+    <div class="bubble fallback">
+      找到 2 份符合条件的：<br>
+      ① <a href="#" style="color:var(--brand);">操作系统 · 2024 秋期末（含答案）</a> · 下载 207 次<br>
+      ② <a href="#" style="color:var(--brand);">操作系统 · 2023 秋期末（含解析）</a> · 下载 158 次<br><br>
+      <span style="color:var(--ink-3);font-size:12px;">目前库里暂无 2025 春的操作系统真题——如果你手里有，欢迎上传帮下一届 🙌</span>
+    </div>
+  </div>
+
+  <div class="inputbar"><div class="inner">
+    <input placeholder="继续提问…">
+    <button>发送</button>
+  </div></div>
+</div>
+
+</body>
+</html>

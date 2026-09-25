@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>设计总览 — 校内网 2.0</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  body{margin:0;font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14px;line-height:1.6;}
+  .nav{height:var(--nav-h);background:var(--ink);color:#fff;display:flex;align-items:center;padding:0 28px;gap:14px;}
+  .nav .logo{font-weight:700;display:flex;align-items:center;gap:8px;}
+  .nav .logo .mark{width:26px;height:26px;border-radius:6px;background:var(--brand);display:flex;align-items:center;justify-content:center;font-size:12px;}
+  .nav .tag{font-size:11px;background:rgba(255,255,255,.14);padding:2px 10px;border-radius:var(--r-pill);}
+  .wrap{max-width:1080px;margin:0 auto;padding:26px 28px 70px;}
+  h1{font-size:22px;margin:0 0 4px;}
+  .sub{color:var(--ink-3);font-size:13px;margin:0 0 22px;}
+  .sec{margin-bottom:30px;}
+  .sec h2{font-size:15px;border-left:4px solid var(--brand);padding-left:10px;margin:0 0 12px;}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;text-decoration:none;color:var(--ink);display:block;transition:.15s;}
+  .card:hover{border-color:var(--brand);}
+  .thumb{height:150px;display:flex;align-items:center;justify-content:center;font-size:34px;border-bottom:1px solid var(--line);}
+  .info{padding:12px 14px;}
+  .info b{font-size:13.5px;display:block;margin-bottom:2px;}
+  .info .d{font-size:11.5px;color:var(--ink-3);}
+  .pill{display:inline-block;font-size:10px;padding:1px 8px;border-radius:var(--r-pill);margin-left:6px;vertical-align:1px;}
+  .p-core{background:#FDECEC;color:#C0392B;}
+  .p-ai{background:#EEEDFE;color:#534AB7;}
+  .p-app{background:#E9F7EF;color:#0F9D58;}
+  .p-adm{background:#FDF5E6;color:#C47F17;}
+  .howto{background:var(--card);border:1px dashed var(--brand);border-radius:var(--r-md);padding:18px 22px;font-size:13px;margin-top:8px;}
+  .howto b{color:var(--brand-deep);}
+  .howto ol{margin:8px 0 4px;padding-left:20px;}
+  .howto li{margin:4px 0;}
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <div class="logo"><div class="mark">校</div>校内网 2.0 · 设计总览</div>
+  <span class="tag">V0.4 需求文档对齐 · 15 页（含账号体系与访问控制）</span>
+</div>
+
+<div class="wrap">
+  <h1>全部页面设计稿</h1>
+  <p class="sub">信息架构：4 大前台板块（分学校：中大/华工/哈工深）＋ 独立管理后台 · AI 问答内嵌于真题库 · 应用中心=学生自制小工具</p>
+
+  <div class="sec">
+    <h2>前台</h2>
+    <div class="grid">
+      <a class="card" href="P1-home.html"><div class="thumb" style="background:#EEF3FF;">🏠</div><div class="info"><b>P1 首页<span class="pill p-core">核心</span></b><div class="d">AI 提问入口 + 三大板块精华 + 公告</div></div></a>
+      <a class="card" href="P2-app-center.html"><div class="thumb" style="background:#E9F7EF;">🧭</div><div class="info"><b>P2 应用中心（百宝箱）<span class="pill p-core">核心</span></b><div class="d">学生自制小工具：企微导航/竞赛寻搭子/空教室…</div></div></a>
+      <a class="card" href="P3-app-detail.html"><div class="thumb" style="background:#E9F7EF;">📝</div><div class="info"><b>P3 企微导航条目详情</b><div class="d">分步指引进企微入口 · 纠错反馈</div></div></a>
+      <a class="card" href="P4-exam-lib.html"><div class="thumb" style="background:#EEEDFE;">📚</div><div class="info"><b>P4 真题库<span class="pill p-core">核心</span></b><div class="d">列表/筛选 + 顶部内嵌 AI 问答入口</div></div></a>
+      <a class="card" href="P5-exam-qa.html"><div class="thumb" style="background:#EEEDFE;">✨</div><div class="info"><b>P5 AI 问答展开态<span class="pill p-ai">RAG</span></b><div class="d">真题库内的对话流 · 引用溯源 · 兜底</div></div></a>
+      <a class="card" href="P6-exam-upload.html"><div class="thumb" style="background:#FDECEC;">⬆</div><div class="info"><b>P6 上传真题</b><div class="d">AI 自动识别科目/年份 · 人工确认</div></div></a>
+      <a class="card" href="P7-community.html"><div class="thumb" style="background:#FDF5E6;">💬</div><div class="info"><b>P7 校园社区</b><div class="d">6 版块：二手/失物/拼车/社团/学习/树洞</div></div></a>
+      <a class="card" href="P10-profile.html"><div class="thumb" style="background:#EEF3FF;">👤</div><div class="info"><b>P10 个人中心</b><div class="d">资料/密码修改 · 我的上传与帖子管理</div></div></a>
+      <a class="card" href="P11-login.html"><div class="thumb" style="background:#EEF3FF;">🔑</div><div class="info"><b>P11 登录<span class="pill p-core">账号</span></b><div class="d">含忘记密码/注册入口 · 底部管理员独立入口</div></div></a>
+      <a class="card" href="P12-register.html"><div class="thumb" style="background:#EEF3FF;">📝</div><div class="info"><b>P12 注册<span class="pill p-core">账号</span></b><div class="d">校园邮箱验证 · 学号绑定</div></div></a>
+      <a class="card" href="P13-forgot.html"><div class="thumb" style="background:#EEF3FF;">🔄</div><div class="info"><b>P13 忘记密码<span class="pill p-core">账号</span></b><div class="d">三步找回：验证邮箱 → 重设 → 完成</div></div></a>
+      <a class="card" href="P14-guest-gate.html"><div class="thumb" style="background:#FDECEC;">🔒</div><div class="info"><b>P14 游客访问控制<span class="pill p-adm">规范</span></b><div class="d">权限矩阵 + 拦截弹窗三场景（引导登录/注册）</div></div></a>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>管理后台（独立站点）</h2>
+    <div class="grid">
+      <a class="card" href="P8-admin-login.html"><div class="thumb" style="background:#F1EFE8;">🔐</div><div class="info"><b>P8 后台登录<span class="pill p-adm">独立</span></b><div class="d">固定口令 · 与前台分离</div></div></a>
+      <a class="card" href="P9-admin-console.html"><div class="thumb" style="background:#F1EFE8;">🛠</div><div class="info"><b>P9 后台工作台<span class="pill p-adm">独立</span></b><div class="d">总览 + AI 起草 + 审核/纠错 + 口令修改</div></div></a>
+    </div>
+  </div>
+
+  <div class="howto">
+    <b>📥 导入 Figma（html.to.design 插件）：</b>
+    <ol>
+      <li>Figma 安装免费插件 <b>html.to.design</b>（Plugins → Browse → 搜索）</li>
+      <li>本地起服务：<code style="background:#F1EFE8;padding:1px 6px;border-radius:4px;">python3 -m http.server 8765 --directory figma-design目录</code></li>
+      <li>插件 Import from URL → 逐页导入 <b>http://localhost:8765/P1-home.html</b> 等</li>
+      <li>导入后为可编辑图层；tokens.css 的颜色/圆角可整理为 Figma Variables</li>
+    </ol>
+    💡 这套 HTML 同时是 W1–W4 的实现参考——同学照着写 HTML/CSS，设计与开发无缝衔接。
+  </div>
+</div>
+
+</body>
+</html>
