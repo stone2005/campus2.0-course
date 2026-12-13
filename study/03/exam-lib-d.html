@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>真题库 · 校内网 2.0 学习版</title>
+  <link rel="stylesheet" href="assets/tokens.css">
+  <link rel="stylesheet" href="assets/nav-user.css">
+  <script src="assets/auth.js"></script>
+  <script>CampusAuth.requireAuth();</script>
+  <style>
+    /* ============================================================
+       基础
+       ============================================================ */
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* ============================================================
+       顶部导航
+       ============================================================ */
+    .nav {
+      height: var(--nav-h);
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      padding: 0 32px;
+      gap: 26px;
+    }
+
+    .nav .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .logo .mark {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--r-sm);
+      background: var(--brand);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .nav a {
+      color: var(--ink-2);
+      text-decoration: none;
+    }
+
+    .nav a.on {
+      color: var(--brand);
+      font-weight: 600;
+    }
+
+    .school {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+      font-size: 13px;
+      line-height: inherit;
+      color: var(--ink-2);
+      cursor: pointer;
+      padding: 7px 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--r-pill);
+      background: var(--card);
+      margin-left: auto;
+    }
+
+    /* ============================================================
+       两栏布局：左侧 220px 筛选栏 + 右侧主内容
+       ============================================================ */
+    .wrap {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 24px 32px 64px;
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 24px;
+    }
+
+    /* sticky：页面滚动时侧栏保持在视口内 */
+    .side {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      padding: 16px;
+      height: fit-content;
+      position: sticky;
+      top: 80px;
+    }
+
+    .side h3 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+
+    .side .year-head {
+      margin-top: 16px;
+    }
+
+    .side .grp {
+      font-size: 11px;
+      color: var(--ink-3);
+      margin: 12px 0 6px;
+    }
+
+    .side .item {
+      width: 100%;
+      border: none;
+      background: none;
+      font-family: inherit;
+      text-align: left;
+      color: var(--ink-2);
+      font-size: 13px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .side .item.on {
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-weight: 600;
+    }
+
+    .side .cnt {
+      color: var(--ink-3);
+      font-size: 11px;
+    }
+
+    /* 链接做成按钮外观：需要 display:flex 才能垂直居中 */
+    .upbtn {
+      width: 100%;
+      height: 42px;
+      border: none;
+      border-radius: var(--r-md);
+      background: var(--brand);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+    }
+
+    .main {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ============================================================
+       真题列表
+       ============================================================ */
+    .listhead {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .listhead b {
+      font-size: 15px;
+    }
+
+    .listhead .n {
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .exam {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    /* 文件图标：flex:0 0 40px 表示不放大、不缩小、固定 40px */
+    .file {
+      width: 40px;
+      height: 48px;
+      border-radius: 6px;
+      background: #FDECEC;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      font-size: 9px;
+      color: #C0392B;
+      padding-bottom: 3px;
+      font-weight: 700;
+      flex: 0 0 40px;
+    }
+
+    .exam .t {
+      flex: 1;
+    }
+
+    .exam b {
+      font-size: 14px;
+      display: block;
+    }
+
+    .exam .meta {
+      color: var(--ink-3);
+      font-size: 12px;
+    }
+
+    .dl {
+      border: none;
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: var(--r-pill);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .dl:hover {
+      background: #E0E9FF;
+    }
+
+    /* 下载提示 */
+    .download-tip {
+      background: var(--brand-soft);
+      color: var(--brand);
+      border-radius: var(--r-sm);
+      padding: 9px 12px;
+      font-size: 12.5px;
+    }
+
+    .download-tip[hidden] {
+      display: none;
+    }
+
+    /* 空状态 */
+    .empty {
+      background: var(--card);
+      border: 1px dashed var(--line);
+      border-radius: var(--r-md);
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--ink-3);
+      font-size: 13.5px;
+    }
+
+    /* 分页 */
+    .pager {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      margin-top: 8px;
+    }
+
+    .pager button {
+      min-width: 32px;
+      height: 32px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--card);
+      color: var(--ink-2);
+      font-family: inherit;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .pager button.on {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+    }
+
+    .pager button:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== 顶部导航 ===== -->
+  <header class="site-header">
+    <nav class="nav" aria-label="主导航">
+      <a class="logo" href="index-d.html">
+        <span class="mark" aria-hidden="true">校</span>
+        校内网 2.0
+      </a>
+      <a href="index-d.html">首页</a>
+      <a href="app-center-d.html">应用中心</a>
+      <a href="exam-lib-d.html" class="on">真题库</a>
+      <a href="community-d.html">校园社区</a>
+
+      <button class="school" type="button">🏫 中山大学 ▾</button>
+    </nav>
+  </header>
+
+  <!-- ===== 页面内容：左侧筛选栏 + 右侧主内容 ===== -->
+  <div class="wrap">
+
+    <aside class="side">
+      <a class="upbtn" href="exam-upload-d.html">⬆ 上传真题</a>
+
+      <h3>按科目</h3>
+      <div id="subject-filters"></div>
+
+      <h3 class="year-head">按学期</h3>
+      <div id="semester-filters"></div>
+    </aside>
+
+    <main class="main">
+
+      <div class="listhead">
+        <b id="list-title">全部已审核真题</b>
+        <span class="n" id="list-count">共 0 份</span>
+      </div>
+
+      <div class="download-tip" id="download-tip" hidden></div>
+
+      <!-- 真题列表：只显示已审核的真题，由 JS 渲染 -->
+      <section class="list" id="exam-list" aria-label="真题列表"></section>
+
+      <nav class="pager" id="pager" aria-label="分页"></nav>
+
+    </main>
+  </div>
+
+  <script type="module">
+    /* 只显示 campus.exams 中 status === 'approved' 的真题
+     * 每页 5 份，按科目 / 学期过滤
+     * ------------------------------------------------------------------- */
+    const EXAM_KEY = 'campus.exams';
+    const PAGE_SIZE = 5;
+
+    const listEl = document.getElementById('exam-list');
+    const pagerEl = document.getElementById('pager');
+    const subjectFilters = document.getElementById('subject-filters');
+    const semesterFilters = document.getElementById('semester-filters');
+    const listTitle = document.getElementById('list-title');
+    const listCount = document.getElementById('list-count');
+    const downloadTip = document.getElementById('download-tip');
+
+    let exams = [];   // 只保存已审核的真题
+    const state = {
+      subject: '全部',
+      semester: '全部',
+      page: 1
+    };
+
+    function loadApprovedExams() {
+      try {
+        const value = JSON.parse(localStorage.getItem(EXAM_KEY));
+        const list = Array.isArray(value) ? value : [];
+        return list.filter(exam => exam.status === 'approved');
+      } catch (err) {
+        console.error('真题数据读取失败：', err);
+        return [];
+      }
+    }
+
+    function unique(list) {
+      return [...new Set(list.filter(Boolean))];
+    }
+
+    function examName(exam) {
+      return exam.name || exam.title || '未命名真题';
+    }
+
+    function examFileName(exam) {
+      if (typeof exam.file === 'string' && exam.file) return exam.file;
+      if (exam.file && typeof exam.file.name === 'string') return exam.file.name;
+      return exam.fileName || '—';
+    }
+
+    function examFilePath(exam) {
+      return exam.filePath || examFileName(exam);
+    }
+
+    function fileLabel(fileName) {
+      const ext = fileName.includes('.') ? fileName.split('.').pop().toUpperCase() : '';
+      if (['PNG', 'JPG', 'JPEG', 'GIF', 'WEBP'].includes(ext)) return 'IMG';
+      return ext || 'FILE';
+    }
+
+    function filteredExams() {
+      return exams
+        .filter(exam =>
+          (state.subject === '全部' || exam.subject === state.subject) &&
+          (state.semester === '全部' || exam.semester === state.semester)
+        )
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    }
+
+    function renderFilterGroup(container, values, active, countOf, allLabel, allCount) {
+      container.replaceChildren();
+
+      const rows = [{ value: '全部', label: allLabel, count: allCount }]
+        .concat(values.map(value => ({ value, label: value, count: countOf(value) })));
+
+      rows.forEach(row => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'item' + (active === row.value ? ' on' : '');
+        btn.dataset.value = row.value;
+        btn.textContent = row.label;
+
+        const count = document.createElement('span');
+        count.className = 'cnt';
+        count.textContent = row.count;
+        btn.append(count);
+
+        container.append(btn);
+      });
+    }
+
+    function renderFilters() {
+      const subjects = unique(exams.map(exam => exam.subject));
+      const semesters = unique(exams.map(exam => exam.semester));
+
+      // 科目计数受当前学期影响，学期计数受当前科目影响
+      const bySemester = state.semester === '全部'
+        ? exams
+        : exams.filter(exam => exam.semester === state.semester);
+      const bySubject = state.subject === '全部'
+        ? exams
+        : exams.filter(exam => exam.subject === state.subject);
+
+      renderFilterGroup(
+        subjectFilters,
+        subjects,
+        state.subject,
+        subject => bySemester.filter(exam => exam.subject === subject).length,
+        '全部科目',
+        bySemester.length
+      );
+
+      renderFilterGroup(
+        semesterFilters,
+        semesters,
+        state.semester,
+        semester => bySubject.filter(exam => exam.semester === semester).length,
+        '全部学期',
+        bySubject.length
+      );
+    }
+
+    function titleText() {
+      if (state.subject !== '全部' && state.semester !== '全部') {
+        return `${state.subject} · ${state.semester}`;
+      }
+      if (state.subject !== '全部') return state.subject;
+      if (state.semester !== '全部') return state.semester;
+      return '全部已审核真题';
+    }
+
+    function buildExamItem(exam) {
+      const article = document.createElement('article');
+      article.className = 'exam';
+
+      const file = document.createElement('div');
+      file.className = 'file';
+      file.textContent = fileLabel(examFileName(exam));
+
+      const info = document.createElement('div');
+      info.className = 't';
+
+      const title = document.createElement('b');
+      title.textContent = examName(exam);
+
+      const meta = document.createElement('span');
+      meta.className = 'meta';
+      meta.textContent = `${exam.subject || '—'} · ${exam.semester || '—'} · ${examFileName(exam)} · 上传：${exam.uploader || '—'}`;
+
+      info.append(title, meta);
+
+      const download = document.createElement('button');
+      download.type = 'button';
+      download.className = 'dl';
+      download.textContent = '⬇ 下载';
+      download.addEventListener('click', () => {
+        downloadTip.hidden = false;
+        downloadTip.textContent = `模拟下载：${examFilePath(exam)}（演示用，不会真实下载文件）`;
+      });
+
+      article.append(file, info, download);
+      return article;
+    }
+
+    function renderPager(totalPages) {
+      pagerEl.replaceChildren();
+      if (totalPages <= 1) return;
+
+      const prev = document.createElement('button');
+      prev.type = 'button';
+      prev.textContent = '‹';
+      prev.disabled = state.page === 1;
+      prev.addEventListener('click', () => {
+        if (state.page > 1) {
+          state.page--;
+          renderList();
+        }
+      });
+      pagerEl.append(prev);
+
+      for (let page = 1; page <= totalPages; page++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = page;
+        if (page === state.page) btn.className = 'on';
+        btn.addEventListener('click', () => {
+          state.page = page;
+          renderList();
+        });
+        pagerEl.append(btn);
+      }
+
+      const next = document.createElement('button');
+      next.type = 'button';
+      next.textContent = '›';
+      next.disabled = state.page === totalPages;
+      next.addEventListener('click', () => {
+        if (state.page < totalPages) {
+          state.page++;
+          renderList();
+        }
+      });
+      pagerEl.append(next);
+    }
+
+    function renderList() {
+      const list = filteredExams();
+      const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+      if (state.page > totalPages) state.page = totalPages;
+
+      listTitle.textContent = titleText();
+      listCount.textContent = `共 ${list.length} 份`;
+      listEl.replaceChildren();
+      downloadTip.hidden = true;
+
+      if (list.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = '暂无已审核真题';
+        listEl.append(empty);
+        pagerEl.replaceChildren();
+        return;
+      }
+
+      const start = (state.page - 1) * PAGE_SIZE;
+      list.slice(start, start + PAGE_SIZE).forEach(exam => {
+        listEl.append(buildExamItem(exam));
+      });
+
+      renderPager(totalPages);
+    }
+
+    function bindFilter(container, key) {
+      container.addEventListener('click', event => {
+        const btn = event.target.closest('button[data-value]');
+        if (!btn) return;
+        state[key] = btn.dataset.value;
+        state.page = 1;
+        renderFilters();
+        renderList();
+      });
+    }
+
+    bindFilter(subjectFilters, 'subject');
+    bindFilter(semesterFilters, 'semester');
+
+    // 管理后台审核后（另一个标签页），这里同步刷新
+    window.addEventListener('storage', event => {
+      if (event.key !== EXAM_KEY) return;
+      exams = loadApprovedExams();
+      state.page = 1;
+      renderFilters();
+      renderList();
+    });
+
+    exams = loadApprovedExams();
+    renderFilters();
+    renderList();
+  </script>
+
+  <script src="assets/nav-user.js"></script>
+</body>
+</html>

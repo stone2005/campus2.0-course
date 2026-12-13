@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>应用中心 · 校内网 2.0 学习版</title>
+  <link rel="stylesheet" href="assets/tokens.css">
+  <link rel="stylesheet" href="assets/nav-user.css">
+  <script src="assets/auth.js"></script>
+  <script>CampusAuth.requireAuth();</script>
+  <style>
+    /* ============================================================
+       基础
+       ============================================================ */
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* ============================================================
+       顶部导航
+       ============================================================ */
+    .nav {
+      height: var(--nav-h);
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      padding: 0 32px;
+      gap: 26px;
+    }
+
+    /* .nav .logo 比 .nav a 优先级高，避免字号/颜色被覆盖 */
+    .nav .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .logo .mark {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--r-sm);
+      background: var(--brand);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .nav a {
+      color: var(--ink-2);
+      text-decoration: none;
+    }
+
+    .nav a.on {
+      color: var(--brand);
+      font-weight: 600;
+    }
+
+    /* 学校选择：原设计稿里是 div，这里改成 button，需要重置字体继承 */
+    .school {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+      font-size: 13px;
+      line-height: inherit;
+      color: var(--ink-2);
+      cursor: pointer;
+      padding: 7px 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--r-pill);
+      background: var(--card);
+      margin-left: auto;
+    }
+
+    /* ============================================================
+       页面布局
+       ============================================================ */
+    .wrap {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 24px 32px 64px;
+    }
+
+    .pagehead {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .pagehead h1 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .pagehead .alias {
+      font-size: 13px;
+      color: var(--ink-3);
+    }
+
+    .pagesub {
+      color: var(--ink-3);
+      font-size: 13px;
+      margin: 0 0 20px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .cats {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .cat {
+      border: 1px solid var(--line);
+      border-radius: var(--r-pill);
+      padding: 5px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--ink-2);
+      cursor: pointer;
+      background: var(--card);
+    }
+
+    .cat.on {
+      border-color: var(--brand);
+      color: var(--brand);
+      background: var(--brand-soft);
+      font-weight: 600;
+    }
+
+    .sec-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 4px 0 12px;
+    }
+
+    .sec-title h2 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .sec-title .line {
+      flex: 1;
+      height: 1px;
+      background: var(--line);
+    }
+
+    .sec-title .tech {
+      font-size: 10.5px;
+      color: var(--ink-3);
+      background: #F1EFE8;
+      padding: 2px 8px;
+      border-radius: var(--r-pill);
+    }
+
+    /* ============================================================
+       工具卡片
+       ============================================================ */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .app {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      padding: 20px;
+      transition: .15s;
+    }
+
+    .app:hover {
+      border-color: var(--brand);
+    }
+
+    .app .ico {
+      width: 46px;
+      height: 46px;
+      border-radius: var(--r-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      margin-bottom: 12px;
+      background: var(--brand-soft);
+      overflow: hidden;
+    }
+
+    .app .ico img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* 图标底色：把原设计稿的行内 style 抽成类名 */
+    .ico-nav   { background: #EEF3FF; }
+    .ico-team  { background: #FBEAF0; }
+    .ico-study { background: #E9F7EF; }
+    .ico-life  { background: #FDF5E6; }
+    .ico-teal  { background: #E1F5EE; }
+    .ico-muted { background: #F1EFE8; }
+
+    .app h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+    }
+
+    .app p {
+      margin: 0 0 10px;
+      color: var(--ink-3);
+      font-size: 12.5px;
+      min-height: 38px;
+    }
+
+    .tagrow {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .tg {
+      font-size: 10.5px;
+      padding: 2px 9px;
+      border-radius: var(--r-pill);
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    .tg-nav   { background: #EEF3FF; color: #185FA5; }
+    .tg-team  { background: #FBEAF0; color: #993556; }
+    .tg-study { background: #E9F7EF; color: #0F9D58; }
+    .tg-life  { background: #FDF5E6; color: #C47F17; }
+    .tg-algo  { background: #F1EFE8; color: var(--ink-2); }
+    .tg-hot   { color: var(--danger); font-size: 10.5px; font-weight: 600; }
+
+    .downloads {
+      font-size: 11px;
+      color: var(--ink-3);
+      margin-left: auto;
+    }
+
+    /* 下载按钮 */
+    .dl {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 12px;
+      height: 32px;
+      padding: 0 18px;
+      border: none;
+      border-radius: var(--r-pill);
+      background: var(--brand);
+      color: #fff;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .dl:hover {
+      background: var(--brand-deep);
+    }
+
+    .dl:disabled {
+      background: var(--ink-3);
+      cursor: not-allowed;
+    }
+
+    /* 空状态 */
+    .empty {
+      grid-column: 1 / -1;
+      background: var(--card);
+      border: 1px dashed var(--line);
+      border-radius: var(--r-md);
+      padding: 48px 20px;
+      text-align: center;
+      color: var(--ink-3);
+      font-size: 13.5px;
+    }
+
+    .idea {
+      background: var(--brand-soft);
+      border: 1px dashed var(--brand);
+      border-radius: var(--r-lg);
+      padding: 16px 22px;
+      font-size: 13px;
+      color: #1B4DD8;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== 顶部导航 ===== -->
+  <header class="site-header">
+    <nav class="nav" aria-label="主导航">
+      <a class="logo" href="index-d.html">
+        <span class="mark" aria-hidden="true">校</span>
+        校内网 2.0
+      </a>
+      <a href="index-d.html">首页</a>
+      <a href="app-center-d.html" class="on">应用中心</a>
+      <a href="exam-lib-d.html">真题库</a>
+      <a href="community-d.html">校园社区</a>
+
+      <button class="school" type="button">🏫 中山大学 ▾</button>
+    </nav>
+  </header>
+
+  <!-- ===== 页面内容 ===== -->
+  <main class="wrap">
+
+    <header class="pagehead">
+      <h1>应用中心</h1>
+      <span class="alias">（校园百宝箱）</span>
+    </header>
+
+    <div class="pagesub">
+      <span>学生自制小工具集散地——解决身边的具体问题</span>
+      <span>🏫 当前学校：中山大学</span>
+    </div>
+
+    <div class="cats" id="cats"></div>
+
+    <!-- 全部工具：内容由 localStorage 中的数据动态渲染 -->
+    <section aria-labelledby="list-title">
+      <div class="sec-title">
+        <h2 id="list-title">全部工具</h2>
+        <div class="line"></div>
+        <span class="tech" id="list-count">0 个</span>
+      </div>
+
+      <div class="grid" id="app-grid"></div>
+    </section>
+
+    <aside class="idea">
+      💡 <b>有个工具的点子？</b>&nbsp;应用中心的小工具都由同学提交和维护——想去「社区 · 学习交流」发帖聊聊，火了就上架。
+    </aside>
+
+  </main>
+
+  <script type="module">
+    /* 与 admin-console-d.html 共用 campus.apps
+     * 下载次数单独存 campus.app.downloads：{ [应用 id]: 次数 }
+     * ------------------------------------------------------------------- */
+    const APP_KEY = 'campus.apps';
+    const DOWNLOAD_KEY = 'campus.app.downloads';
+
+    const grid = document.getElementById('app-grid');
+    const catsEl = document.getElementById('cats');
+    const listTitle = document.getElementById('list-title');
+    const listCount = document.getElementById('list-count');
+
+    const state = {
+      apps: [],
+      downloads: {},
+      category: '全部'
+    };
+
+    function loadApps() {
+      try {
+        const value = JSON.parse(localStorage.getItem(APP_KEY));
+        return Array.isArray(value) ? value : [];
+      } catch (err) {
+        console.error('应用数据读取失败：', err);
+        return [];
+      }
+    }
+
+    function loadDownloads() {
+      try {
+        const value = JSON.parse(localStorage.getItem(DOWNLOAD_KEY));
+        return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+      } catch (err) {
+        console.error('下载次数读取失败：', err);
+        return {};
+      }
+    }
+
+    function saveDownloads() {
+      localStorage.setItem(DOWNLOAD_KEY, JSON.stringify(state.downloads));
+    }
+
+    function safeUrl(value) {
+      try {
+        const url = new URL(value);
+        return /^https?:$/.test(url.protocol) ? url.href : '';
+      } catch (err) {
+        return '';
+      }
+    }
+
+    // 标签支持中英文逗号 / 顿号分隔，如「生活服务, 二手」
+    function parseTags(tags) {
+      if (typeof tags !== 'string') return [];
+      return [...new Set(tags.split(/[,，、]/).map(tag => tag.trim()).filter(Boolean))];
+    }
+
+    function allCategories() {
+      const list = [];
+      state.apps.forEach(app => {
+        parseTags(app.tags).forEach(tag => {
+          if (tag !== '全部' && !list.includes(tag)) list.push(tag);
+        });
+      });
+      return list;
+    }
+
+    function inCategory(app) {
+      return state.category === '全部' || parseTags(app.tags).includes(state.category);
+    }
+
+    function visibleApps() {
+      return state.apps.filter(inCategory);
+    }
+
+    /* ---------- 渲染 ---------- */
+    function renderCategories() {
+      const categories = ['全部', ...allCategories()];
+      catsEl.replaceChildren();
+
+      categories.forEach(name => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'cat' + (state.category === name ? ' on' : '');
+        chip.dataset.cat = name;
+        chip.textContent = name;
+        catsEl.append(chip);
+      });
+    }
+
+    function buildCard(app) {
+      const article = document.createElement('article');
+      article.className = 'app';
+
+      const ico = document.createElement('div');
+      ico.className = 'ico';
+      if (app.icon) {
+        const img = document.createElement('img');
+        img.src = app.icon;
+        img.alt = '';
+        ico.append(img);
+      } else {
+        ico.textContent = '📦';
+      }
+
+      const title = document.createElement('h3');
+      title.textContent = app.name || '未命名应用';
+
+      const desc = document.createElement('p');
+      desc.textContent = app.description || '暂无描述';
+
+      const tagrow = document.createElement('div');
+      tagrow.className = 'tagrow';
+      parseTags(app.tags).forEach(tag => {
+        const span = document.createElement('span');
+        span.className = 'tg';
+        span.textContent = tag;
+        tagrow.append(span);
+      });
+
+      const downloads = document.createElement('span');
+      downloads.className = 'downloads';
+      const count = state.downloads[String(app.id)] || 0;
+      downloads.textContent = `已下载 ${count} 次`;
+      tagrow.append(downloads);
+
+      article.append(ico, title, desc, tagrow);
+
+      const url = safeUrl(app.url);
+      if (url) {
+        const link = document.createElement('a');
+        link.className = 'dl';
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.dataset.download = app.id;
+        link.textContent = '下载';
+        article.append(link);
+      } else {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'dl';
+        btn.disabled = true;
+        btn.textContent = '暂无下载';
+        article.append(btn);
+      }
+
+      return article;
+    }
+
+    function renderApps() {
+      const list = visibleApps();
+
+      listTitle.textContent = state.category === '全部' ? '全部工具' : state.category;
+      listCount.textContent = `${list.length} 个`;
+
+      grid.replaceChildren();
+
+      if (list.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = '当前无应用';
+        grid.append(empty);
+        return;
+      }
+
+      list.forEach(app => grid.append(buildCard(app)));
+    }
+
+    /* ---------- 事件 ---------- */
+    catsEl.addEventListener('click', event => {
+      const chip = event.target.closest('button[data-cat]');
+      if (!chip) return;
+      state.category = chip.dataset.cat;
+      renderCategories();
+      renderApps();
+    });
+
+    grid.addEventListener('click', event => {
+      const link = event.target.closest('a[data-download]');
+      if (!link) return;
+
+      const id = link.dataset.download;
+      // 不阻止默认行为：浏览器会按 target="_blank" 打开下载链接
+      state.downloads[id] = (state.downloads[id] || 0) + 1;
+      saveDownloads();
+
+      const counter = link.closest('.app')?.querySelector('.downloads');
+      if (counter) counter.textContent = `已下载 ${state.downloads[id]} 次`;
+    });
+
+    /* ---------- 启动 ---------- */
+    function init() {
+      state.apps = loadApps();
+      state.downloads = loadDownloads();
+      renderCategories();
+      renderApps();
+    }
+
+    init();
+  </script>
+
+  <script src="assets/nav-user.js"></script>
+</body>
+</html>

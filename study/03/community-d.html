@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>校园社区 · 校内网 2.0 学习版</title>
+  <link rel="stylesheet" href="assets/tokens.css">
+  <link rel="stylesheet" href="assets/nav-user.css">
+  <script src="assets/auth.js"></script>
+  <script>CampusAuth.requireAuth();</script>
+  <style>
+    /* ============================================================
+       基础
+       ============================================================ */
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* ============================================================
+       顶部导航
+       ============================================================ */
+    .nav {
+      height: var(--nav-h);
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      padding: 0 32px;
+      gap: 26px;
+    }
+
+    .nav .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .logo .mark {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--r-sm);
+      background: var(--brand);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .nav a {
+      color: var(--ink-2);
+      text-decoration: none;
+    }
+
+    .nav a.on {
+      color: var(--brand);
+      font-weight: 600;
+    }
+
+    /* 发帖按钮：原设计稿是 div，这里改成 button，需要去掉默认边框和字体 */
+    .post {
+      margin-left: auto;
+      height: 36px;
+      padding: 0 18px;
+      border: none;
+      border-radius: var(--r-pill);
+      background: var(--brand);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .school {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+      font-size: 13px;
+      line-height: inherit;
+      color: var(--ink-2);
+      cursor: pointer;
+      padding: 7px 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--r-pill);
+      background: var(--card);
+    }
+
+    /* ============================================================
+       两栏布局：左侧版块 + 右侧信息流
+       ============================================================ */
+    .wrap {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 24px 32px 64px;
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 24px;
+    }
+
+    .side {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      height: fit-content;
+      position: sticky;
+      top: 80px;
+    }
+
+    .side .grp {
+      font-size: 11px;
+      color: var(--ink-3);
+      padding: 10px 8px 4px;
+      letter-spacing: .05em;
+    }
+
+    .side a {
+      padding: 9px 14px;
+      border-radius: var(--r-sm);
+      color: var(--ink-2);
+      text-decoration: none;
+      font-size: 13.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .side a.on {
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-weight: 600;
+    }
+
+    .side .cnt {
+      font-size: 11px;
+      color: var(--ink-3);
+      background: var(--bg);
+      border-radius: var(--r-pill);
+      padding: 0 8px;
+    }
+
+    /* ============================================================
+       发帖表单
+       ============================================================ */
+    .composer {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      padding: 16px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* hidden 属性的优先级低于 .composer 的 display:flex，需要显式覆盖 */
+    .composer[hidden] {
+      display: none;
+    }
+
+    .composer input,
+    .composer select,
+    .composer textarea {
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+      padding: 9px 12px;
+      font: inherit;
+      color: var(--ink);
+      background: #fff;
+      outline: none;
+    }
+
+    .composer input:focus,
+    .composer select:focus,
+    .composer textarea:focus {
+      border-color: var(--brand);
+    }
+
+    .composer textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .composer-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .composer-row select {
+      width: 150px;
+      flex: none;
+    }
+
+    .composer-row input {
+      flex: 1;
+    }
+
+    .composer-foot {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    .composer-hint {
+      margin-right: auto;
+      font-size: 11.5px;
+      color: var(--ink-3);
+    }
+
+    .composer .publish {
+      height: 34px;
+      padding: 0 22px;
+      border: none;
+      border-radius: var(--r-pill);
+      background: var(--brand);
+      color: #fff;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .composer .cancel {
+      height: 34px;
+      padding: 0 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--r-pill);
+      background: #fff;
+      color: var(--ink-2);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .composer-err {
+      display: none;
+      font-size: 11.5px;
+      color: var(--danger);
+    }
+
+    .composer-err.show {
+      display: block;
+    }
+
+    /* ============================================================
+       信息流头部
+       ============================================================ */
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .topbar .feed-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .topbar .sort {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+
+
+    /* ============================================================
+       帖子卡片
+       ============================================================ */
+    .feed {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* 加载中 */
+    .loading {
+      padding: 48px 20px;
+      text-align: center;
+      color: var(--ink-3);
+      font-size: 13.5px;
+    }
+
+    /* 空状态 */
+    .empty {
+      background: var(--card);
+      border: 1px dashed var(--line);
+      border-radius: var(--r-md);
+      padding: 48px 20px;
+      text-align: center;
+      color: var(--ink-3);
+      font-size: 13.5px;
+    }
+
+    .postcard {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      padding: 16px 20px;
+      cursor: pointer;
+    }
+
+    .postcard:hover {
+      border-color: var(--brand);
+    }
+
+    .ph {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #EEF3FF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+    }
+
+    .ph .who {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .ph .when {
+      font-size: 11.5px;
+      color: var(--ink-3);
+    }
+
+    /* 版块标签 */
+    .tag {
+      font-size: 11px;
+      padding: 2px 10px;
+      border-radius: var(--r-pill);
+    }
+
+    .t-2nd     { background: #FDF5E6; color: #C47F17; }
+    .t-lost    { background: #FBEAF0; color: #993556; }
+    .t-study   { background: #EEF3FF; color: #185FA5; }
+    .t-club    { background: #E9F7EF; color: #0F9D58; }
+    .t-carpool { background: #E1F5EE; color: #0F6E56; }
+    .t-hole    { background: #F1EFE8; color: #5F5E5A; }
+
+    .title {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 2px 0 6px;
+    }
+
+    .body {
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== 顶部导航 ===== -->
+  <header class="site-header">
+    <nav class="nav" aria-label="主导航">
+      <a class="logo" href="index-d.html">
+        <span class="mark" aria-hidden="true">校</span>
+        校内网 2.0
+      </a>
+      <a href="index-d.html">首页</a>
+      <a href="app-center-d.html">应用中心</a>
+      <a href="exam-lib-d.html">真题库</a>
+      <a href="community-d.html" class="on">校园社区</a>
+
+      <button class="post" type="button">＋ 发帖</button>
+      <button class="school" type="button">🏫 中山大学 ▾</button>
+    </nav>
+  </header>
+
+  <!-- ===== 页面内容：左侧版块 + 右侧帖子 ===== -->
+  <div class="wrap">
+
+    <aside class="side" id="section-nav">
+      <div class="grp">版块</div>
+      <a href="#" class="on" data-section="全部">🏷️ 全部 <span class="cnt" data-count="全部">0</span></a>
+      <a href="#" data-section="二手交易">🛒 二手交易 <span class="cnt" data-count="二手交易">0</span></a>
+      <a href="#" data-section="失物招领">🔍 失物招领 <span class="cnt" data-count="失物招领">0</span></a>
+      <a href="#" data-section="学习交流">📖 学习交流 <span class="cnt" data-count="学习交流">0</span></a>
+      <a href="#" data-section="社团活动">🎪 社团活动 <span class="cnt" data-count="社团活动">0</span></a>
+    </aside>
+
+    <main>
+      <!-- 发帖表单：默认隐藏，点导航栏「＋ 发帖」才出现 -->
+      <form class="composer" id="post-form" hidden>
+        <div class="composer-row">
+          <select id="post-section" aria-label="版块">
+            <option>二手交易</option>
+            <option>失物招领</option>
+            <option>学习交流</option>
+            <option>社团活动</option>
+          </select>
+          <input id="post-author" type="text" placeholder="你的昵称" maxlength="16" required>
+        </div>
+        <input id="post-title" type="text" placeholder="标题" maxlength="50" required>
+        <textarea id="post-body" rows="3" placeholder="正文…" required></textarea>
+        <div class="composer-err" id="composer-err" role="alert"></div>
+        <div class="composer-foot">
+          <span class="composer-hint">新帖会出现在列表最上方</span>
+          <button class="cancel" id="cancel-composer" type="button">取消</button>
+          <button class="publish" type="submit">发布</button>
+        </div>
+      </form>
+
+      <div class="topbar">
+        <h2 class="feed-title" id="feed-title">全部帖子</h2>
+        <span class="sort" id="feed-count">加载中…</span>
+      </div>
+
+      <!-- 帖子列表：内容全部由 JS 根据数据渲染 -->
+      <section class="feed" aria-label="帖子列表">
+        <div class="loading">加载中…</div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module">
+    const SECTIONS = {
+      '二手交易': 't-2nd',
+      '失物招领': 't-lost',
+      '学习交流': 't-study',
+      '社团活动': 't-club'
+    };
+    const STORAGE_KEY = 'campus.community.posts';
+
+    const feed = document.querySelector('.feed');
+    const form = document.getElementById('post-form');
+    const sectionNav = document.getElementById('section-nav');
+    const feedTitle = document.getElementById('feed-title');
+    const feedCount = document.getElementById('feed-count');
+    const composerErr = document.getElementById('composer-err');
+    const cancelComposerBtn = document.getElementById('cancel-composer');
+
+    const state = {
+      posts: [],
+      filter: '全部'
+    };
+
+    // Promise 化延时：给「加载中…」一个可见的窗口
+    function delay(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    /* =======================================================================
+     * ① 数据层：localStorage 充当「假数据库」
+     * ===================================================================== */
+    function loadPosts() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? [];
+      } catch (err) {
+        console.error('本地帖子读取失败，已重置：', err);
+        return [];
+      }
+    }
+
+    function savePosts(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    /* =======================================================================
+     * ② 渲染层：数据 → DOM（列表不写死在 HTML 里）
+     * ===================================================================== */
+    function formatTime(ts) {
+      const diff = Date.now() - ts;
+      if (diff < 60 * 1000) return '刚刚';
+      if (diff < 60 * 60 * 1000) return Math.floor(diff / 60000) + ' 分钟前';
+      const d = new Date(ts);
+      return (d.getMonth() + 1) + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function excerpt(text, max) {
+      return text.length > max ? text.slice(0, max) + '…' : text;
+    }
+
+    // 一条数据 → 一个 <article> 节点
+    function buildPostNode(post) {
+      const author = post.author || '匿名';
+
+      const article = document.createElement('article');
+      article.className = 'postcard';
+
+      const header = document.createElement('header');
+      header.className = 'ph';
+
+      const avatar = document.createElement('div');
+      avatar.className = 'avatar';
+      avatar.setAttribute('aria-hidden', 'true');
+      avatar.textContent = Array.from(author)[0] || '👤';
+
+      const meta = document.createElement('div');
+
+      const who = document.createElement('div');
+      who.className = 'who';
+      who.textContent = author;             // ★ 用户输入一律 textContent，防 XSS
+
+      const tag = document.createElement('span');
+      tag.className = 'tag ' + (SECTIONS[post.section] || '');
+      tag.textContent = post.section;
+
+      const when = document.createElement('div');
+      when.className = 'when';
+      when.textContent = formatTime(post.createdAt);
+
+      who.append(' ', tag);
+      meta.append(who, when);
+      header.append(avatar, meta);
+
+      const title = document.createElement('div');
+      title.className = 'title';
+      title.textContent = post.title;
+
+      const body = document.createElement('div');
+      body.className = 'body';
+      body.textContent = excerpt(post.body || '', 80);
+
+      article.append(header, title, body);
+      return article;
+    }
+
+    function visiblePosts() {
+      if (state.filter === '全部') return state.posts;
+      return state.posts.filter(post => post.section === state.filter);
+    }
+
+    function renderPosts() {
+      const list = visiblePosts();
+
+      feed.replaceChildren();               // 先清空，再按数据重画
+
+      if (list.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = '还没有帖子，来发第一条吧';
+        feed.append(empty);
+      } else {
+        list.forEach(post => feed.append(buildPostNode(post)));
+      }
+
+      feedTitle.textContent = state.filter === '全部' ? '全部帖子' : state.filter;
+      feedCount.textContent = `共 ${list.length} 条`;
+    }
+
+    function renderCounts() {
+      const counts = { '全部': state.posts.length };
+      Object.keys(SECTIONS).forEach(name => { counts[name] = 0; });
+      state.posts.forEach(post => {
+        if (counts[post.section] != null) counts[post.section]++;
+      });
+
+      document.querySelectorAll('[data-count]').forEach(el => {
+        el.textContent = counts[el.dataset.count] ?? 0;
+      });
+    }
+
+    /* =======================================================================
+     * ③ 事件层：版块过滤 + 发帖
+     * ===================================================================== */
+    function setFilter(name) {
+      state.filter = name;
+      sectionNav.querySelectorAll('a[data-section]').forEach(a => {
+        a.classList.toggle('on', a.dataset.section === name);
+      });
+      renderPosts();
+    }
+
+    sectionNav.addEventListener('click', event => {
+      const link = event.target.closest('a[data-section]');
+      if (!link) return;
+      event.preventDefault();               // 别让 <a href="#"> 跳回顶部
+      setFilter(link.dataset.section);
+    });
+
+    function showComposerError(text) {
+      composerErr.textContent = text;
+      composerErr.classList.toggle('show', text !== '');
+    }
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();               // ★ 不刷新页面
+
+      const post = {
+        id: Date.now(),
+        section: document.getElementById('post-section').value,
+        title: document.getElementById('post-title').value.trim(),
+        body: document.getElementById('post-body').value.trim(),
+        author: document.getElementById('post-author').value.trim(),
+        authorId: window.currentUser ? window.currentUser.id : null,
+        createdAt: Date.now()
+      };
+
+      if (!post.title || !post.body || !post.author) {
+        showComposerError('标题、正文和昵称都不能为空');
+        return;
+      }
+      showComposerError('');
+
+      state.posts.unshift(post);            // 新帖放数据数组最前面
+      savePosts(state.posts);               // 落盘，刷新后还在
+
+      form.reset();
+      form.hidden = true;                   // 发布完收起表单
+      setFilter('全部');                    // 切回全部，保证刚发的帖子可见
+      renderCounts();
+    });
+
+    // 顶部「＋ 发帖」按钮：展开表单、滚过去并聚焦标题
+    document.querySelector('.nav .post').addEventListener('click', () => {
+      form.hidden = false;
+      showComposerError('');
+      document.getElementById('post-title').focus();
+      form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
+    cancelComposerBtn.addEventListener('click', () => {
+      form.hidden = true;
+      form.reset();
+      showComposerError('');
+    });
+
+    /* =======================================================================
+     * ④ 启动：先显示加载态，再读数据渲染
+     * ===================================================================== */
+    async function init() {
+      await delay(400);                     // 模拟异步加载，让「加载中…」可见
+      state.posts = loadPosts();
+      renderPosts();
+      renderCounts();
+    }
+
+    init();
+  </script>
+
+  <script src="assets/nav-user.js"></script>
+</body>
+</html>

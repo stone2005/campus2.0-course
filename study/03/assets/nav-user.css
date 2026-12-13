@@ -1,0 +1,26 @@
+.nav-user {
+  color: var(--brand);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nav-user:hover {
+  text-decoration: underline;
+}
+
+.nav-logout {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--ink-3);
+  font-family: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.nav-logout:hover {
+  color: var(--danger);
+}

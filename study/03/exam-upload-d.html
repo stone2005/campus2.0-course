@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>上传真题 · 校内网 2.0 学习版</title>
+  <link rel="stylesheet" href="assets/tokens.css">
+  <link rel="stylesheet" href="assets/nav-user.css">
+  <script src="assets/auth.js"></script>
+  <script>CampusAuth.requireAuth();</script>
+  <style>
+    /* ============================================================
+       基础
+       ============================================================ */
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* ============================================================
+       顶部导航
+       ============================================================ */
+    .nav {
+      height: var(--nav-h);
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      padding: 0 32px;
+      gap: 26px;
+    }
+
+    .nav .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .logo .mark {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--r-sm);
+      background: var(--brand);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .nav a {
+      color: var(--ink-2);
+      text-decoration: none;
+    }
+
+    .nav a.on {
+      color: var(--brand);
+      font-weight: 600;
+    }
+
+    /* 这页没有搜索框，用 margin-left:auto 把学校按钮推到最右 */
+    .school {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+      font-size: 13px;
+      line-height: inherit;
+      color: var(--ink-2);
+      cursor: pointer;
+      padding: 7px 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--r-pill);
+      background: var(--card);
+      margin-left: auto;
+    }
+
+    /* ============================================================
+       页面布局
+       ============================================================ */
+    .wrap {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 24px 32px 64px;
+    }
+
+    .crumb {
+      font-size: 12px;
+      color: var(--ink-3);
+      margin-bottom: 12px;
+    }
+
+    .crumb a {
+      color: var(--brand);
+      text-decoration: none;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      padding: 26px 30px;
+    }
+
+    .panel h1 {
+      margin: 0 0 18px;
+      font-size: 20px;
+    }
+
+    /* ============================================================
+       表单
+       ============================================================ */
+    .field {
+      margin-bottom: 18px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .field label .req {
+      color: var(--danger);
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      padding: 0 14px;
+      font-size: 13.5px;
+      outline: none;
+      background: #fff;
+    }
+
+    /* :focus 伪类：输入时的边框颜色 */
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--brand);
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--ink-3);
+      margin-top: 4px;
+    }
+
+    /* 文件拖拽区：用 label 关联隐藏的 file input */
+    .drop {
+      display: block;
+      border: 2px dashed var(--line);
+      border-radius: var(--r-md);
+      padding: 28px;
+      text-align: center;
+      color: var(--ink-3);
+      font-size: 13px;
+      cursor: pointer;
+      background: #FAFBFC;
+    }
+
+    .drop b {
+      color: var(--brand);
+    }
+
+    .drop .drop-sub {
+      font-size: 11.5px;
+    }
+
+    /* 两列表单行：Grid 1fr 1fr */
+    .frow {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .drop .picked {
+      display: inline-block;
+      margin-top: 6px;
+      color: var(--ink-2);
+      font-size: 12.5px;
+      word-break: break-all;
+    }
+
+    /* 校验错误 */
+    .err {
+      display: none;
+      margin-top: 4px;
+      font-size: 12.5px;
+      color: var(--danger);
+    }
+
+    .err.show {
+      display: block;
+    }
+
+    /* ============================================================
+       已上传真题列表
+       ============================================================ */
+    .mylist {
+      margin-top: 24px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      padding: 18px 22px;
+    }
+
+    .mylist .listhead {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+
+    .mylist .listhead b {
+      font-size: 15px;
+    }
+
+    .mylist .listhead .n {
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+
+    .uplist {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .upitem {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      padding: 12px 14px;
+    }
+
+    .upitem .t {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .upitem b {
+      display: block;
+      font-size: 13.5px;
+    }
+
+    .upitem .meta {
+      font-size: 11.5px;
+      color: var(--ink-3);
+    }
+
+    .st {
+      font-size: 10.5px;
+      padding: 1px 9px;
+      border-radius: var(--r-pill);
+      white-space: nowrap;
+    }
+
+    .st-wait { background: #FDF5E6; color: var(--warn); }
+    .st-ok   { background: #E9F7EF; color: var(--good); }
+
+    .uplist .empty {
+      text-align: center;
+      color: var(--ink-3);
+      font-size: 12.5px;
+      padding: 22px 0;
+    }
+
+    /* ============================================================
+       操作按钮
+       ============================================================ */
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .actions .ghost {
+      flex: 1;
+      height: 44px;
+      border-radius: var(--r-md);
+      border: 1px solid var(--line);
+      background: #fff;
+      font-size: 14px;
+      color: var(--ink-2);
+      cursor: pointer;
+    }
+
+    .actions .primary {
+      flex: 2;
+      height: 44px;
+      border-radius: var(--r-md);
+      border: none;
+      background: var(--brand);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== 顶部导航 ===== -->
+  <header class="site-header">
+    <nav class="nav" aria-label="主导航">
+      <a class="logo" href="index-d.html">
+        <span class="mark" aria-hidden="true">校</span>
+        校内网 2.0
+      </a>
+      <a href="index-d.html">首页</a>
+      <a href="app-center-d.html">应用中心</a>
+      <a href="exam-lib-d.html" class="on">真题库</a>
+      <a href="community-d.html">校园社区</a>
+      <button class="school" type="button">🏫 中山大学 ▾</button>
+    </nav>
+  </header>
+
+  <!-- ===== 表单页主体 ===== -->
+  <main class="wrap">
+
+    <nav class="crumb" aria-label="面包屑">
+      <a href="exam-lib-d.html">真题库</a> / 上传真题
+    </nav>
+
+    <form class="panel" id="upload-form" action="#" method="get">
+      <h1>⬆ 上传真题</h1>
+
+      <div class="field">
+        <label for="exam-name">真题名称 <span class="req">*</span></label>
+        <input id="exam-name" type="text" placeholder="如：数据结构 2025 春期末">
+      </div>
+
+      <div class="field">
+        <label for="file">文件 <span class="req">*</span></label>
+        <!-- 真正的文件选择框隐藏起来，由下面的 label 触发 -->
+        <input type="file" id="file" accept=".pdf,.jpg,.jpeg,.png" hidden>
+        <label class="drop" for="file">
+          📎 点击选择文件<br>
+          <span class="drop-sub">支持 PDF / JPG / PNG，单个不超过 20MB</span><br>
+          <span class="picked" id="file-name">未选择文件</span>
+        </label>
+        <div class="hint">只记录文件名和本地路径，不会真正上传文件内容</div>
+      </div>
+
+      <div class="frow">
+        <div class="field">
+          <label for="subject">科目 <span class="req">*</span></label>
+          <input id="subject" type="text" list="subject-options" placeholder="如：数据结构">
+          <datalist id="subject-options">
+            <option>数据结构</option>
+            <option>高等数学</option>
+            <option>大学英语</option>
+            <option>操作系统</option>
+            <option>计算机组成原理</option>
+          </datalist>
+        </div>
+        <div class="field">
+          <label for="semester">学期 <span class="req">*</span></label>
+          <select id="semester">
+            <option>2025 秋</option>
+            <option selected>2025 春</option>
+            <option>2024 秋</option>
+            <option>2024 春</option>
+            <option>更早</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="err" id="upload-err" role="alert"></div>
+
+      <div class="actions">
+        <button class="ghost" id="cancel-btn" type="button">取消</button>
+        <button class="primary" type="submit">提交审核</button>
+      </div>
+
+      <div class="hint">提交后为「未审核」状态，管理员审核通过后才会出现在真题库。</div>
+    </form>
+
+    <section class="mylist" aria-labelledby="mylist-title">
+      <div class="listhead">
+        <b id="mylist-title">已上传真题</b>
+        <span class="n" id="upload-count">0 份</span>
+      </div>
+      <div class="uplist" id="upload-list"></div>
+    </section>
+
+  </main>
+
+  <script type="module">
+    /* 与 admin-console-d.html、exam-lib-d.html 共用 campus.exams
+     * 上传只记录文件名和模拟本地路径，不保存真实文件内容
+     * ------------------------------------------------------------------- */
+    const EXAM_KEY = 'campus.exams';
+    const currentUser = window.currentUser;
+
+    const form = document.getElementById('upload-form');
+    const nameInput = document.getElementById('exam-name');
+    const fileInput = document.getElementById('file');
+    const fileNameEl = document.getElementById('file-name');
+    const subjectInput = document.getElementById('subject');
+    const semesterSelect = document.getElementById('semester');
+    const errEl = document.getElementById('upload-err');
+    const listEl = document.getElementById('upload-list');
+    const countEl = document.getElementById('upload-count');
+    const cancelBtn = document.getElementById('cancel-btn');
+
+    let exams = [];
+    let selectedFile = null;
+
+    function loadExams() {
+      try {
+        const value = JSON.parse(localStorage.getItem(EXAM_KEY));
+        return Array.isArray(value) ? value : [];
+      } catch (err) {
+        console.error('真题数据读取失败：', err);
+        return [];
+      }
+    }
+
+    function saveExams() {
+      localStorage.setItem(EXAM_KEY, JSON.stringify(exams));
+    }
+
+    function showError(text) {
+      errEl.textContent = text;
+      errEl.classList.toggle('show', text !== '');
+    }
+
+    function formatSize(bytes) {
+      if (bytes >= 1024 * 1024) return (bytes / 1024 / 1024).toFixed(1) + ' MB';
+      return Math.max(1, Math.ceil(bytes / 1024)) + ' KB';
+    }
+
+    function renderList() {
+      // 只显示当前登录用户上传的真题
+      const myExams = currentUser
+        ? exams.filter(exam => String(exam.uploaderId) === String(currentUser.id))
+        : [];
+
+      listEl.replaceChildren();
+      countEl.textContent = `${myExams.length} 份`;
+
+      if (myExams.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = '还没有上传真题';
+        listEl.append(empty);
+        return;
+      }
+
+      [...myExams]
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+        .forEach(exam => {
+          const item = document.createElement('div');
+          item.className = 'upitem';
+
+          const info = document.createElement('div');
+          info.className = 't';
+
+          const title = document.createElement('b');
+          title.textContent = exam.name || '未命名真题';
+
+          const meta = document.createElement('span');
+          meta.className = 'meta';
+          meta.textContent = `${exam.subject || '—'} · ${exam.semester || '—'} · ${exam.file || '—'}`;
+
+          info.append(title, meta);
+
+          const approved = exam.status === 'approved';
+          const status = document.createElement('span');
+          status.className = 'st ' + (approved ? 'st-ok' : 'st-wait');
+          status.textContent = approved ? '已审核' : '未审核';
+
+          item.append(info, status);
+          listEl.append(item);
+        });
+    }
+
+    fileInput.addEventListener('change', () => {
+      selectedFile = fileInput.files[0] || null;
+
+      if (!selectedFile) {
+        fileNameEl.textContent = '未选择文件';
+        return;
+      }
+
+      fileNameEl.textContent = `${selectedFile.name}（${formatSize(selectedFile.size)}）✓ 已选择`;
+
+      if (selectedFile.size > 20 * 1024 * 1024) {
+        showError('文件不能超过 20MB');
+      } else {
+        showError('');
+      }
+    });
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+
+      if (!currentUser) {
+        showError('未登录，请先登录');
+        return;
+      }
+
+      const name = nameInput.value.trim();
+      const subject = subjectInput.value.trim();
+      const semester = semesterSelect.value;
+
+      if (!name) {
+        showError('请输入真题名称');
+        nameInput.focus();
+        return;
+      }
+      if (!selectedFile) {
+        showError('请选择要上传的文件');
+        return;
+      }
+      if (selectedFile.size > 20 * 1024 * 1024) {
+        showError('文件不能超过 20MB');
+        return;
+      }
+      if (!subject) {
+        showError('请输入科目');
+        subjectInput.focus();
+        return;
+      }
+      showError('');
+
+      exams.unshift({
+        id: 'e-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+        name,
+        file: selectedFile.name,
+        filePath: 'C:\\fakepath\\' + selectedFile.name,   // 模拟本地路径，不保存真实文件
+        subject,
+        semester,
+        uploaderId: currentUser.id,
+        uploader: currentUser.nickname || currentUser.email || '匿名',
+        status: 'pending',                                 // 默认未审核
+        createdAt: Date.now()
+      });
+      saveExams();
+
+      form.reset();
+      selectedFile = null;
+      fileNameEl.textContent = '未选择文件';
+      renderList();
+    });
+
+    cancelBtn.addEventListener('click', () => {
+      window.location.href = 'exam-lib-d.html';
+    });
+
+    // 管理后台审核后（另一个标签页），这里同步刷新状态
+    window.addEventListener('storage', event => {
+      if (event.key === EXAM_KEY) {
+        exams = loadExams();
+        renderList();
+      }
+    });
+
+    exams = loadExams();
+    renderList();
+  </script>
+
+  <script src="assets/nav-user.js"></script>
+</body>
+</html>

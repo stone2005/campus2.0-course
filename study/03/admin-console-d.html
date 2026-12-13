@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>后台工作台 · 校内网 2.0 学习版</title>
+  <link rel="stylesheet" href="assets/tokens.css">
+  <script>
+    /* 管理后台入口：固定密码 123456 + 选择学校 */
+    (function () {
+      var password = prompt('请输入管理员密码');
+      if (password === null) {
+        window.location.replace('login-d.html');
+        return;
+      }
+      if (password !== '123456') {
+        alert('管理员密码错误');
+        window.location.replace('login-d.html');
+        return;
+      }
+
+      var choice = prompt('请选择学校：\n1. 中山大学\n2. 华南理工大学\n3. 哈尔滨工业大学（深圳）\n请输入 1 / 2 / 3');
+      var schools = ['中山大学', '华南理工大学', '哈尔滨工业大学（深圳）'];
+      var school = schools[Number(choice) - 1];
+
+      if (!school) {
+        alert('学校选择无效');
+        window.location.replace('login-d.html');
+        return;
+      }
+
+      window.__adminSchool = school;
+    })();
+  </script>
+  <style>
+    /* ============================================================
+       基础
+       ============================================================ */
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* ============================================================
+       深色顶栏
+       ============================================================ */
+    .top {
+      height: var(--nav-h);
+      background: var(--ink);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      gap: 16px;
+    }
+
+    .top .logo {
+      font-weight: 700;
+      font-size: 15px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .top .logo .mark {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: var(--brand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+
+    .top .env {
+      font-size: 11px;
+      background: rgba(255, 255, 255, .14);
+      padding: 2px 10px;
+      border-radius: var(--r-pill);
+    }
+
+    .top .who {
+      margin-left: auto;
+      font-size: 12px;
+      opacity: .7;
+      cursor: pointer;
+    }
+
+    .top .who .logout {
+      border: none;
+      background: none;
+      padding: 0;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .top .who .logout:hover {
+      opacity: 1;
+    }
+
+    /* ============================================================
+       两栏布局：左侧导航 + 右侧内容
+       ============================================================ */
+    .wrap {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 20px 28px 60px;
+      display: grid;
+      grid-template-columns: 190px 1fr;
+      gap: 22px;
+    }
+
+    .side {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .side a {
+      padding: 9px 14px;
+      border-radius: var(--r-sm);
+      color: var(--ink-2);
+      text-decoration: none;
+      font-size: 13px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .side a.on {
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-weight: 600;
+    }
+
+    .side .cnt {
+      margin-left: auto;
+      font-size: 10px;
+      background: var(--danger);
+      color: #fff;
+      border-radius: var(--r-pill);
+      padding: 0 6px;
+    }
+
+    /* ============================================================
+       KPI 指标卡
+       ============================================================ */
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      padding: 14px 18px;
+    }
+
+    .kpi .v {
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .kpi .v em {
+      font-style: normal;
+      font-size: 11px;
+      color: var(--danger);
+      background: #FDECEC;
+      border-radius: var(--r-pill);
+      padding: 1px 8px;
+      margin-left: 6px;
+      vertical-align: 3px;
+    }
+
+    .kpi .k {
+      font-size: 12px;
+      color: var(--ink-3);
+      margin-top: 2px;
+    }
+
+    /* ============================================================
+       面板
+       ============================================================ */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+
+    .panel .h {
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .panel .h b {
+      font-size: 14px;
+    }
+
+    .panel .h .more {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--brand);
+      cursor: pointer;
+    }
+
+    .panel-note {
+      font-size: 11.5px;
+      color: var(--ink-3);
+    }
+
+    /* ============================================================
+       表格
+       ============================================================ */
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    .table th {
+      background: #FAFBFC;
+      text-align: left;
+      font-size: 11px;
+      color: var(--ink-2);
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .table td {
+      padding: 10px 14px;
+      border-bottom: 1px dashed var(--line);
+    }
+
+    /* 每个 tbody 的最后一行去掉下边框 */
+    .table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* ============================================================
+       状态与操作
+       ============================================================ */
+    .st {
+      font-size: 10.5px;
+      padding: 1px 9px;
+      border-radius: var(--r-pill);
+      white-space: nowrap;
+    }
+
+    .st-ok   { background: #E9F7EF; color: var(--good); }
+    .st-warn { background: #FDF5E6; color: var(--warn); }
+    .st-wait { background: #F1EFE8; color: var(--ink-2); }
+
+    .op {
+      font-size: 11.5px;
+      cursor: pointer;
+      color: var(--ink-3);
+      margin-right: 10px;
+    }
+
+    .op.ok  { color: var(--good); }
+    .op.del { color: var(--danger); }
+
+    /* ============================================================
+       后台口令表单
+       ============================================================ */
+    .pwd-form {
+      padding: 14px 18px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-end;
+    }
+
+    .pwd-field {
+      flex: 1;
+    }
+
+    .pwd-field label {
+      display: block;
+      font-size: 12px;
+      color: var(--ink-2);
+      margin-bottom: 6px;
+    }
+
+    .pwd-input {
+      width: 100%;
+      height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 12px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .pwd-button {
+      height: 38px;
+      padding: 0 18px;
+      border: none;
+      border-radius: 8px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    .pwd-hint {
+      padding: 0 18px 14px;
+      font-size: 11.5px;
+      color: var(--ink-3);
+    }
+
+    /* ============================================================
+       应用上传表单
+       ============================================================ */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 14px;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .form-field label {
+      display: block;
+      font-size: 12px;
+      color: var(--ink-2);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .form-field .req {
+      color: var(--danger);
+    }
+
+    .form-field input[type="text"],
+    .form-field input[type="url"],
+    .form-field textarea {
+      width: 100%;
+      height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 12px;
+      font: inherit;
+      font-size: 13px;
+      color: var(--ink);
+      background: #fff;
+      outline: none;
+      box-sizing: border-box;
+    }
+
+    .form-field textarea {
+      height: 64px;
+      padding: 8px 12px;
+      resize: vertical;
+    }
+
+    .form-field input:focus,
+    .form-field textarea:focus {
+      border-color: var(--brand);
+    }
+
+    .form-field input[type="file"] {
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    .form-field.full {
+      grid-column: 1 / -1;
+    }
+
+    .icon-preview {
+      margin-top: 8px;
+    }
+
+    .icon-preview img {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--line);
+    }
+
+    .form-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    .form-err {
+      margin-right: auto;
+      font-size: 12px;
+      color: var(--danger);
+    }
+
+    .btn-primary {
+      height: 38px;
+      padding: 0 22px;
+      border: none;
+      border-radius: 8px;
+      background: var(--brand);
+      color: #fff;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* ============================================================
+       列表里的图标与操作
+       ============================================================ */
+    .app-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .app-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: var(--brand-soft);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex: none;
+    }
+
+    .op-btn {
+      border: none;
+      background: none;
+      padding: 0;
+      margin-right: 10px;
+      font: inherit;
+      font-size: 11.5px;
+      color: var(--ink-3);
+      cursor: pointer;
+    }
+
+    .op-btn.ok   { color: var(--good); }
+    .op-btn.warn { color: var(--warn); }
+    .op-btn.del  { color: var(--danger); }
+
+    .empty-row td {
+      text-align: center;
+      color: var(--ink-3);
+      padding: 28px 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== 管理后台顶栏 ===== -->
+  <header class="top">
+    <div class="logo">
+      <div class="mark" aria-hidden="true">校</div>
+      管理后台
+    </div>
+    <span class="env">🏫 中山大学 · 独立站点 v1</span>
+    <span class="who">admin · <button class="logout" id="admin-logout" type="button">退出</button></span>
+  </header>
+
+  <!-- ===== 后台布局 ===== -->
+  <div class="wrap">
+
+    <nav class="side" aria-label="后台导航">
+      <a href="#" class="on">📊 工作台</a>
+      <a href="#apps-panel">🧩 应用管理</a>
+      <a href="#exams-panel">📚 真题审核 <span class="cnt" id="nav-exam-cnt" hidden>0</span></a>
+      <a href="#posts-panel">💬 社区管理 <span class="cnt" id="nav-post-cnt" hidden>0</span></a>
+    </nav>
+
+    <main>
+
+      <!-- KPI 指标 -->
+      <section class="kpis" aria-label="关键指标">
+        <article class="kpi">
+          <div class="v" id="kpi-apps">0</div>
+          <div class="k">应用总数 · 已上传</div>
+        </article>
+        <article class="kpi">
+          <div class="v" id="kpi-exams-approved">0</div>
+          <div class="k">已审核真题</div>
+        </article>
+        <article class="kpi">
+          <div class="v"><span id="kpi-exams-pending">0</span><em>待审</em></div>
+          <div class="k">待审核真题</div>
+        </article>
+        <article class="kpi">
+          <div class="v" id="kpi-posts">0</div>
+          <div class="k">社区帖子</div>
+        </article>
+      </section>
+
+      <!-- 应用管理 -->
+      <section class="panel" id="apps-panel" aria-labelledby="apps-title">
+        <div class="h">
+          <b id="apps-title">🧩 应用管理</b>
+          <span class="panel-note">上传后保存在本地 localStorage，刷新页面仍会保留</span>
+        </div>
+
+        <form id="app-form">
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="app-name">应用名 <span class="req">*</span></label>
+              <input id="app-name" type="text" placeholder="如：校园二手市场" required>
+            </div>
+            <div class="form-field">
+              <label for="app-tags">标签（分类） <span class="req">*</span></label>
+              <input id="app-tags" type="text" placeholder="如：生活服务, 二手" required>
+            </div>
+            <div class="form-field full">
+              <label for="app-desc">描述 <span class="req">*</span></label>
+              <textarea id="app-desc" placeholder="一句话说明这个应用能做什么" required></textarea>
+            </div>
+            <div class="form-field">
+              <label for="app-icon">图标</label>
+              <input id="app-icon" type="file" accept="image/*">
+              <div class="icon-preview" id="app-icon-preview" hidden></div>
+            </div>
+            <div class="form-field">
+              <label for="app-url">下载地址 <span class="req">*</span></label>
+              <input id="app-url" type="url" placeholder="https://example.com/app" required>
+            </div>
+            <div class="form-actions">
+              <span class="form-err" id="app-err" role="alert"></span>
+              <button class="btn-primary" type="submit">上传应用</button>
+            </div>
+          </div>
+        </form>
+
+        <table class="table">
+          <thead>
+            <tr>
+              <th>应用</th>
+              <th>标签 / 分类</th>
+              <th>描述</th>
+              <th>下载地址</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="app-list"></tbody>
+        </table>
+      </section>
+
+      <!-- 真题审核 -->
+      <section class="panel" id="exams-panel" aria-labelledby="exams-title">
+        <div class="h">
+          <b id="exams-title">📚 真题审核</b>
+          <span class="panel-note">待审核真题汇总在此，通过后计入「已审核真题」</span>
+        </div>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>名称</th>
+              <th>上传文件</th>
+              <th>科目</th>
+              <th>学期</th>
+              <th>上传人</th>
+              <th>状态</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="exam-list"></tbody>
+        </table>
+      </section>
+
+      <!-- 社区管理 -->
+      <section class="panel" id="posts-panel" aria-labelledby="posts-title">
+        <div class="h">
+          <b id="posts-title">💬 社区管理</b>
+          <span class="panel-note">与校园社区共用 campus.community.posts，删除后社区页同步消失</span>
+        </div>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>版块</th>
+              <th>标题</th>
+              <th>作者</th>
+              <th>发布时间</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="post-list"></tbody>
+        </table>
+      </section>
+
+      <!-- 后台口令管理 -->
+      <section class="panel" aria-labelledby="pwd-title">
+        <div class="h">
+          <b id="pwd-title">🔐 后台口令管理</b>
+          <span class="panel-note">管理后台唯一的“账号”设置</span>
+        </div>
+
+        <form class="pwd-form" action="#">
+          <div class="pwd-field">
+            <label for="current-pwd">当前口令</label>
+            <input id="current-pwd" class="pwd-input" type="password">
+          </div>
+          <div class="pwd-field">
+            <label for="new-pwd">新口令</label>
+            <input id="new-pwd" class="pwd-input" type="password">
+          </div>
+          <button class="pwd-button" type="submit">更新口令</button>
+        </form>
+
+        <div class="pwd-hint">口令更新后立即生效，请同步告知其他项目组成员。</div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    if (window.__adminSchool) {
+      var env = document.querySelector('.top .env');
+      if (env) env.textContent = '🏫 ' + window.__adminSchool + ' · 独立站点 v1';
+    }
+
+    var adminLogout = document.getElementById('admin-logout');
+    if (adminLogout) {
+      adminLogout.addEventListener('click', function () {
+        window.location.href = 'login-d.html';
+      });
+    }
+  </script>
+
+  <script type="module">
+    /* 数据约定 ------------------------------------------------------------
+     * campus.apps            [{ id, name, tags, description, icon, url, createdAt }]
+     * campus.exams           [{ id, name, file, subject, semester, status, createdAt }]
+     *                        status: 'pending' | 'approved'
+     * campus.community.posts 与 community-d.html 共用，结构保持一致
+     * ------------------------------------------------------------------- */
+    const APP_KEY = 'campus.apps';
+    const EXAM_KEY = 'campus.exams';
+    const POST_KEY = 'campus.community.posts';
+
+    const state = {
+      apps: [],
+      exams: [],
+      posts: [],
+      icon: ''              // 当前选中图标的 Data URL
+    };
+
+    const appForm = document.getElementById('app-form');
+    const appName = document.getElementById('app-name');
+    const appTags = document.getElementById('app-tags');
+    const appDesc = document.getElementById('app-desc');
+    const appIcon = document.getElementById('app-icon');
+    const appUrl = document.getElementById('app-url');
+    const appErr = document.getElementById('app-err');
+    const appPreview = document.getElementById('app-icon-preview');
+    const appList = document.getElementById('app-list');
+    const examList = document.getElementById('exam-list');
+    const postList = document.getElementById('post-list');
+
+    function load(key) {
+      try {
+        const value = JSON.parse(localStorage.getItem(key));
+        return Array.isArray(value) ? value : [];
+      } catch (err) {
+        console.error(`读取 ${key} 失败：`, err);
+        return [];
+      }
+    }
+
+    function save(key, value) {
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+
+    function formatTime(ts) {
+      if (!ts) return '—';
+      const diff = Date.now() - ts;
+      if (diff < 60 * 1000) return '刚刚';
+      if (diff < 60 * 60 * 1000) return Math.floor(diff / 60000) + ' 分钟前';
+      const d = new Date(ts);
+      return (d.getMonth() + 1) + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function safeUrl(value) {
+      try {
+        const url = new URL(value);
+        return /^https?:$/.test(url.protocol) ? url.href : '';
+      } catch (err) {
+        return '';
+      }
+    }
+
+    function td(content) {
+      const cell = document.createElement('td');
+      if (content instanceof Node) cell.append(content);
+      else cell.textContent = content;
+      return cell;
+    }
+
+    function emptyRow(tbody, colspan, text) {
+      const tr = document.createElement('tr');
+      tr.className = 'empty-row';
+      const cell = td(text);
+      cell.colSpan = colspan;
+      tr.append(cell);
+      tbody.append(tr);
+    }
+
+    /* ---------- 首页指标 ---------- */
+    function renderKpis() {
+      const approved = state.exams.filter(exam => exam.status === 'approved').length;
+      const pending = state.exams.length - approved;
+
+      document.getElementById('kpi-apps').textContent = state.apps.length;
+      document.getElementById('kpi-exams-approved').textContent = approved;
+      document.getElementById('kpi-exams-pending').textContent = pending;
+      document.getElementById('kpi-posts').textContent = state.posts.length;
+
+      const examBadge = document.getElementById('nav-exam-cnt');
+      examBadge.textContent = pending;
+      examBadge.hidden = pending === 0;
+
+      const postBadge = document.getElementById('nav-post-cnt');
+      postBadge.textContent = state.posts.length;
+      postBadge.hidden = state.posts.length === 0;
+    }
+
+    /* ---------- 应用管理 ---------- */
+    function renderApps() {
+      appList.replaceChildren();
+
+      if (state.apps.length === 0) {
+        emptyRow(appList, 5, '还没有应用，先上传一个吧');
+        return;
+      }
+
+      state.apps.forEach(app => {
+        const tr = document.createElement('tr');
+
+        const nameWrap = document.createElement('div');
+        nameWrap.className = 'app-name';
+
+        if (app.icon) {
+          const img = document.createElement('img');
+          img.className = 'app-icon';
+          img.src = app.icon;
+          img.alt = '';
+          nameWrap.append(img);
+        } else {
+          const fallback = document.createElement('span');
+          fallback.className = 'app-icon';
+          fallback.textContent = '📦';
+          nameWrap.append(fallback);
+        }
+
+        const name = document.createElement('b');
+        name.textContent = app.name || '未命名应用';
+        nameWrap.append(name);
+
+        const url = safeUrl(app.url);
+        const link = document.createElement('a');
+        if (url) {
+          link.href = url;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = '下载';
+        } else {
+          link.textContent = '—';
+        }
+
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'op-btn del';
+        del.dataset.act = 'delete-app';
+        del.dataset.id = app.id;
+        del.textContent = '删除';
+
+        tr.append(
+          td(nameWrap),
+          td(app.tags || '—'),
+          td(app.description || '—'),
+          td(link),
+          td(del)
+        );
+        appList.append(tr);
+      });
+    }
+
+    function showAppError(text) {
+      appErr.textContent = text;
+    }
+
+    function clearIconPreview() {
+      state.icon = '';
+      appPreview.hidden = true;
+      appPreview.replaceChildren();
+    }
+
+    appIcon.addEventListener('change', () => {
+      const file = appIcon.files[0];
+      clearIconPreview();
+      if (!file) return;
+
+      if (!file.type.startsWith('image/')) {
+        showAppError('图标请选择图片文件');
+        appIcon.value = '';
+        return;
+      }
+      if (file.size > 200 * 1024) {
+        showAppError('图标请小于 200KB，避免占满本地存储');
+        appIcon.value = '';
+        return;
+      }
+
+      showAppError('');
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.icon = String(reader.result);
+        const img = document.createElement('img');
+        img.src = state.icon;
+        img.alt = '图标预览';
+        appPreview.replaceChildren(img);
+        appPreview.hidden = false;
+      };
+      reader.onerror = () => showAppError('图标读取失败，请重试');
+      reader.readAsDataURL(file);
+    });
+
+    appForm.addEventListener('submit', event => {
+      event.preventDefault();
+
+      const name = appName.value.trim();
+      const tags = appTags.value.trim();
+      const description = appDesc.value.trim();
+      const url = safeUrl(appUrl.value.trim());
+
+      if (!name || !tags || !description) {
+        showAppError('应用名、标签和描述都不能为空');
+        return;
+      }
+      if (!url) {
+        showAppError('下载地址必须是 http/https 链接');
+        return;
+      }
+      showAppError('');
+
+      state.apps.unshift({
+        id: Date.now(),
+        name,
+        tags,
+        description,
+        icon: state.icon,
+        url,
+        createdAt: Date.now()
+      });
+      save(APP_KEY, state.apps);
+
+      appForm.reset();
+      clearIconPreview();
+      renderApps();
+      renderKpis();
+    });
+
+    appList.addEventListener('click', event => {
+      const btn = event.target.closest('button[data-act="delete-app"]');
+      if (!btn) return;
+
+      const id = btn.dataset.id;
+      const app = state.apps.find(item => String(item.id) === id);
+      if (!app) return;
+      if (!confirm(`确定删除应用「${app.name}」吗？`)) return;
+
+      state.apps = state.apps.filter(item => String(item.id) !== id);
+      save(APP_KEY, state.apps);
+      renderApps();
+      renderKpis();
+    });
+
+    /* ---------- 真题审核 ---------- */
+    function examFileLabel(exam) {
+      if (typeof exam.file === 'string' && exam.file) return exam.file;
+      if (exam.file && typeof exam.file.name === 'string') return exam.file.name;
+      return exam.fileName || '—';
+    }
+
+    function renderExams() {
+      examList.replaceChildren();
+
+      if (state.exams.length === 0) {
+        emptyRow(examList, 7, '暂无真题数据，待「真题管理」录入后在这里审核');
+        return;
+      }
+
+      // 待审核排前面，方便优先处理
+      const list = [...state.exams].sort((a, b) => {
+        const sa = a.status === 'approved' ? 1 : 0;
+        const sb = b.status === 'approved' ? 1 : 0;
+        return sa - sb;
+      });
+
+      list.forEach(exam => {
+        const approved = exam.status === 'approved';
+        const tr = document.createElement('tr');
+
+        const status = document.createElement('span');
+        status.className = 'st ' + (approved ? 'st-ok' : 'st-warn');
+        status.textContent = approved ? '已审核' : '审核中';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'op-btn ' + (approved ? 'warn' : 'ok');
+        btn.dataset.act = 'toggle-exam';
+        btn.dataset.id = exam.id;
+        btn.textContent = approved ? '反审核' : '通过审核';
+
+        tr.append(
+          td(exam.name || exam.title || '未命名真题'),
+          td(examFileLabel(exam)),
+          td(exam.subject || '—'),
+          td(exam.semester || '—'),
+          td(exam.uploader || '—'),
+          td(status),
+          td(btn)
+        );
+        examList.append(tr);
+      });
+    }
+
+    examList.addEventListener('click', event => {
+      const btn = event.target.closest('button[data-act="toggle-exam"]');
+      if (!btn) return;
+
+      const id = btn.dataset.id;
+      const exam = state.exams.find(item => String(item.id) === id);
+      if (!exam) return;
+
+      exam.status = exam.status === 'approved' ? 'pending' : 'approved';
+      save(EXAM_KEY, state.exams);
+      renderExams();
+      renderKpis();
+    });
+
+    /* ---------- 社区管理 ---------- */
+    function renderPosts() {
+      postList.replaceChildren();
+
+      if (state.posts.length === 0) {
+        emptyRow(postList, 5, '暂无社区帖子');
+        return;
+      }
+
+      state.posts.forEach(post => {
+        const tr = document.createElement('tr');
+
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'op-btn del';
+        del.dataset.act = 'delete-post';
+        del.dataset.id = post.id;
+        del.textContent = '删除';
+
+        tr.append(
+          td(post.section || '—'),
+          td(post.title || '无标题'),
+          td(post.author || '匿名'),
+          td(formatTime(post.createdAt)),
+          td(del)
+        );
+        postList.append(tr);
+      });
+    }
+
+    postList.addEventListener('click', event => {
+      const btn = event.target.closest('button[data-act="delete-post"]');
+      if (!btn) return;
+
+      const id = btn.dataset.id;
+      const post = state.posts.find(item => String(item.id) === id);
+      if (!post) return;
+      if (!confirm(`确定删除帖子「${post.title || '无标题'}」吗？`)) return;
+
+      state.posts = state.posts.filter(item => String(item.id) !== id);
+      save(POST_KEY, state.posts);
+      renderPosts();
+      renderKpis();
+    });
+
+    /* ---------- 启动 ---------- */
+    function init() {
+      state.apps = load(APP_KEY);
+      state.exams = load(EXAM_KEY).map((exam, index) => ({
+        ...exam,
+        id: exam.id != null ? exam.id : `exam-${index}`
+      }));
+      state.posts = load(POST_KEY);
+
+      renderKpis();
+      renderApps();
+      renderExams();
+      renderPosts();
+    }
+
+    init();
+  </script>
+
+</body>
+</html>

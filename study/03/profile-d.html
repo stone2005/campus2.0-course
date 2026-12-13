@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>个人中心 · 校内网 2.0 学习版</title>
+  <link rel="stylesheet" href="assets/tokens.css">
+  <link rel="stylesheet" href="assets/nav-user.css">
+  <script src="assets/auth.js"></script>
+  <script>CampusAuth.requireAuth();</script>
+  <style>
+    /* ============================================================
+       基础
+       ============================================================ */
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* ============================================================
+       顶部导航
+       ============================================================ */
+    .nav {
+      height: var(--nav-h);
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      padding: 0 32px;
+      gap: 26px;
+    }
+
+    .nav .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .logo .mark {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--r-sm);
+      background: var(--brand);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .nav a {
+      color: var(--ink-2);
+      text-decoration: none;
+    }
+
+    .nav a.on {
+      color: var(--brand);
+      font-weight: 600;
+    }
+
+    .school {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+      font-size: 13px;
+      line-height: inherit;
+      color: var(--ink-2);
+      cursor: pointer;
+      padding: 7px 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--r-pill);
+      background: var(--card);
+      margin-left: auto;
+    }
+
+    /* 当前登录用户：做成链接，指向本页 */
+    .nav .me {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .me .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #EEF3FF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+    }
+
+    .me .me-name {
+      font-size: 13px;
+    }
+
+    /* ============================================================
+       两栏布局：左侧个人卡片 + 右侧面板
+       ============================================================ */
+    .wrap {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 24px 32px 64px;
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 24px;
+    }
+
+    .pcard {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      padding: 24px;
+      height: fit-content;
+      text-align: center;
+    }
+
+    .pcard .big {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: #EEF3FF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      margin: 0 auto 10px;
+    }
+
+    .pcard .nick {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .pcard .sid {
+      font-size: 12px;
+      color: var(--ink-3);
+      margin-bottom: 14px;
+    }
+
+    .stats {
+      display: flex;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 10px 0;
+      margin-bottom: 14px;
+    }
+
+    .stats div {
+      flex: 1;
+    }
+
+    .stats b {
+      display: block;
+      font-size: 16px;
+    }
+
+    .stats span {
+      font-size: 11px;
+      color: var(--ink-3);
+    }
+
+    .side {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-align: left;
+    }
+
+    .side a {
+      padding: 8px 12px;
+      border-radius: var(--r-sm);
+      color: var(--ink-2);
+      text-decoration: none;
+      font-size: 13px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .side a.on {
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-weight: 600;
+    }
+
+    /* ============================================================
+       右侧面板
+       ============================================================ */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      padding: 22px 26px;
+      margin-bottom: 18px;
+    }
+
+    .panel h2 {
+      margin: 0 0 16px;
+      font-size: 16px;
+    }
+
+    .frow {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .frow.spaced {
+      margin-top: 16px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      color: var(--ink-2);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .field .req {
+      color: var(--danger);
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      padding: 0 14px;
+      font-size: 13.5px;
+      outline: none;
+      background: #fff;
+      box-sizing: border-box;
+      color: var(--ink);
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--brand);
+    }
+
+    /* 只读字段：底色变灰 */
+    .field .ro {
+      background: var(--bg);
+      color: var(--ink-2);
+    }
+
+    .hint {
+      font-size: 11.5px;
+      color: var(--ink-3);
+      margin-top: 4px;
+    }
+
+    .save {
+      height: 42px;
+      padding: 0 28px;
+      border: none;
+      border-radius: var(--r-md);
+      background: var(--brand);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 18px;
+    }
+
+    .save.secondary {
+      margin-top: 14px;
+      background: var(--ink-2);
+    }
+
+    .form-msg {
+      display: none;
+      margin-top: 14px;
+      font-size: 12.5px;
+    }
+
+    .form-msg.show {
+      display: block;
+    }
+
+    .form-msg.ok {
+      color: var(--good);
+    }
+
+    .form-msg.err {
+      color: var(--danger);
+    }
+
+    .sec-pwd {
+      border-top: 1px dashed var(--line);
+      padding-top: 18px;
+      margin-top: 18px;
+    }
+
+    .sec-pwd h3 {
+      margin: 0 0 12px;
+      font-size: 14px;
+      color: var(--ink-2);
+    }
+
+    /* 规则提示框 */
+    .rule-note {
+      background: #FDF5E6;
+      border: 1px solid #F0E3C0;
+      border-radius: var(--r-md);
+      padding: 10px 14px;
+      font-size: 12px;
+      color: #8A5B00;
+      line-height: 1.7;
+      margin-top: 14px;
+    }
+
+    /* ============================================================
+       我的真题 / 我的帖子
+       ============================================================ */
+    .mylist {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .myitem {
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .file {
+      width: 34px;
+      height: 40px;
+      border-radius: 6px;
+      background: #FDECEC;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      font-size: 8px;
+      color: #C0392B;
+      padding-bottom: 2px;
+      font-weight: 700;
+      flex: 0 0 34px;
+    }
+
+    .myitem .t {
+      flex: 1;
+    }
+
+    .myitem b {
+      font-size: 13.5px;
+      display: block;
+    }
+
+    .myitem .meta {
+      color: var(--ink-3);
+      font-size: 11.5px;
+    }
+
+    .st {
+      font-size: 10.5px;
+      padding: 1px 9px;
+      border-radius: var(--r-pill);
+      white-space: nowrap;
+    }
+
+    .st-ok {
+      background: #E9F7EF;
+      color: var(--good);
+    }
+
+    .st-wait {
+      background: #FDF5E6;
+      color: var(--warn);
+    }
+
+    .op {
+      font-size: 11.5px;
+      cursor: pointer;
+      color: var(--ink-3);
+      margin-left: 10px;
+    }
+
+    .op.del {
+      color: var(--danger);
+    }
+
+    .postmini {
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .postmini .meta {
+      color: var(--ink-3);
+      font-size: 11.5px;
+    }
+
+    .tag {
+      font-size: 10.5px;
+      padding: 1px 9px;
+      border-radius: var(--r-pill);
+    }
+
+    .t-2nd   { background: #FDF5E6; color: #C47F17; }
+    .t-lost  { background: #FBEAF0; color: #993556; }
+    .t-study { background: #EEF3FF; color: #185FA5; }
+    .t-club  { background: #E9F7EF; color: #0F9D58; }
+
+    .empty {
+      color: var(--ink-3);
+      font-size: 12.5px;
+      text-align: center;
+      padding: 14px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== 顶部导航 ===== -->
+  <header class="site-header">
+    <nav class="nav" aria-label="主导航">
+      <a class="logo" href="index-d.html">
+        <span class="mark" aria-hidden="true">校</span>
+        校内网 2.0
+      </a>
+      <a href="index-d.html">首页</a>
+      <a href="app-center-d.html">应用中心</a>
+      <a href="exam-lib-d.html">真题库</a>
+      <a href="community-d.html">校园社区</a>
+
+      <button class="school" type="button">🏫 中山大学 ▾</button>
+      <a class="me" href="profile-d.html">
+        <span class="avatar" aria-hidden="true">🧑‍🎓</span>
+        <span class="me-name">我的</span>
+      </a>
+    </nav>
+  </header>
+
+  <!-- ===== 页面内容 ===== -->
+  <div class="wrap">
+
+    <!-- 左侧个人卡片 -->
+    <aside class="profile-column">
+      <section class="pcard">
+        <div class="big" id="profile-avatar" aria-hidden="true">👤</div>
+        <div class="nick" id="profile-nick">—</div>
+        <div class="sid" id="profile-sid"></div>
+
+        <div class="stats">
+          <div><b id="stat-exams">0</b><span>上传真题</span></div>
+          <div><b id="stat-posts">0</b><span>发帖</span></div>
+          <div><b id="stat-likes">0</b><span>获赞</span></div>
+        </div>
+
+        <nav class="side" aria-label="个人中心导航">
+          <a href="#" class="on">👤 个人资料</a>
+          <a href="#my-exams">📚 我的真题</a>
+          <a href="#my-posts">💬 我的帖子</a>
+          <a href="#favorites">⭐ 我的收藏</a>
+        </nav>
+      </section>
+    </aside>
+
+    <!-- 右侧内容面板 -->
+    <main>
+
+      <section class="panel">
+        <h2>👤 个人资料</h2>
+
+        <form id="profile-form" action="#">
+          <div class="frow">
+            <div class="field">
+              <label for="nickname">昵称</label>
+              <input id="nickname" type="text" value="">
+            </div>
+            <div class="field">
+              <label for="school">学校 <span class="req">*</span></label>
+              <select id="school">
+                <option selected>中山大学</option>
+                <option>华南理工大学</option>
+                <option>哈尔滨工业大学（深圳）</option>
+              </select>
+              <div class="hint">同一学历阶段只能归属一所学校</div>
+            </div>
+          </div>
+
+          <div class="frow spaced">
+            <div class="field">
+              <label for="degree">学历阶段 <span class="req">*</span></label>
+              <select id="degree">
+                <option selected>本科</option>
+                <option>硕士</option>
+                <option>博士</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="enroll">入学时间 <span class="req">*</span></label>
+              <select id="enroll">
+                <option selected>2024 年（秋）</option>
+                <option>2025 年（秋）</option>
+                <option>2026 年（秋）</option>
+                <option>更早</option>
+              </select>
+            </div>
+          </div>
+
+          <aside class="rule-note">
+            ⚠️ <b>学校 / 学历 / 入学时间修改后会更新到本地账号：</b><br>
+            · 首页右上角的学校会同步显示你的选择<br>
+            · 学号和校园邮箱是登录身份信息，暂不支持修改
+          </aside>
+
+          <div class="frow spaced">
+            <div class="field">
+              <label for="student-id">学号</label>
+              <input id="student-id" class="ro" type="text" value="" readonly>
+              <div class="hint">学号不可修改</div>
+            </div>
+            <div class="field">
+              <label for="campus-email">校园邮箱</label>
+              <input id="campus-email" class="ro" type="text" value="" readonly>
+            </div>
+          </div>
+
+          <div class="frow spaced">
+            <div class="field">
+              <label for="college">学院</label>
+              <input id="college" type="text" value="">
+            </div>
+            <div class="field">
+              <label for="bio">个人简介</label>
+              <input id="bio" type="text" value="" placeholder="一句话介绍自己">
+            </div>
+          </div>
+
+          <div class="form-msg" id="profile-msg" role="status"></div>
+
+          <button class="save" type="submit">保存修改</button>
+        </form>
+
+        <!-- 修改密码是另一组操作，单独用一个 form -->
+        <form class="sec-pwd" action="#">
+          <h3>🔐 修改密码</h3>
+          <div class="frow">
+            <div class="field">
+              <label for="current-password">当前密码</label>
+              <input id="current-password" type="password" placeholder="输入当前密码">
+            </div>
+            <div class="field">
+              <label for="new-password">新密码</label>
+              <input id="new-password" type="password" placeholder="8–20 位，含字母和数字">
+            </div>
+          </div>
+          <button class="save secondary" type="submit">更新密码</button>
+        </form>
+      </section>
+
+      <section class="panel" id="my-exams">
+        <h2>📚 我上传的真题</h2>
+        <div class="mylist" id="my-exams-list"></div>
+      </section>
+
+      <section class="panel" id="my-posts">
+        <h2>💬 我发的帖子</h2>
+        <div class="mylist" id="my-posts-list"></div>
+      </section>
+
+      <section class="panel" id="favorites">
+        <h2>⭐ 我的收藏</h2>
+        <div class="empty">暂无收藏——看到好内容点 ⭐ 就会出现在这里</div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="assets/nav-user.js"></script>
+  <script type="module">
+    const ACCOUNT_KEY = 'campus.accounts';
+    const EXAM_KEY = 'campus.exams';
+    const POST_KEY = 'campus.community.posts';
+
+    const SECTION_META = {
+      '二手交易': { cls: 't-2nd', label: '二手' },
+      '失物招领': { cls: 't-lost', label: '失物' },
+      '学习交流': { cls: 't-study', label: '学习' },
+      '社团活动': { cls: 't-club', label: '社团' }
+    };
+
+    let user = window.currentUser;
+
+    const form = document.getElementById('profile-form');
+    const nicknameInput = document.getElementById('nickname');
+    const schoolSelect = document.getElementById('school');
+    const degreeSelect = document.getElementById('degree');
+    const enrollSelect = document.getElementById('enroll');
+    const studentIdInput = document.getElementById('student-id');
+    const emailInput = document.getElementById('campus-email');
+    const collegeInput = document.getElementById('college');
+    const bioInput = document.getElementById('bio');
+    const msgEl = document.getElementById('profile-msg');
+
+    function loadJSON(key, fallback) {
+      try {
+        const value = JSON.parse(localStorage.getItem(key));
+        return value == null ? fallback : value;
+      } catch (err) {
+        console.error(`读取 ${key} 失败：`, err);
+        return fallback;
+      }
+    }
+
+    function saveJSON(key, value) {
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+
+    function formatTime(ts) {
+      if (!ts) return '—';
+      const diff = Date.now() - ts;
+      if (diff < 60 * 1000) return '刚刚';
+      if (diff < 60 * 60 * 1000) return Math.floor(diff / 60000) + ' 分钟前';
+      const d = new Date(ts);
+      return (d.getMonth() + 1) + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function emptyNode(text) {
+      const div = document.createElement('div');
+      div.className = 'empty';
+      div.textContent = text;
+      return div;
+    }
+
+    function fileLabel(fileName) {
+      const ext = fileName.includes('.') ? fileName.split('.').pop().toUpperCase() : '';
+      if (['PNG', 'JPG', 'JPEG', 'GIF', 'WEBP'].includes(ext)) return 'IMG';
+      return ext || 'FILE';
+    }
+
+    function showMsg(text, type) {
+      msgEl.textContent = text;
+      msgEl.className = 'form-msg show ' + type;
+    }
+
+    function myExams() {
+      if (!user) return [];
+      return loadJSON(EXAM_KEY, []).filter(exam =>
+        String(exam.uploaderId) === String(user.id)
+      );
+    }
+
+    function myPosts() {
+      if (!user) return [];
+      return loadJSON(POST_KEY, []).filter(post =>
+        String(post.authorId) === String(user.id) ||
+        (!post.authorId && post.author === user.nickname)
+      );
+    }
+
+    function renderCard() {
+      const name = user.nickname || user.email || '未命名';
+
+      document.getElementById('profile-avatar').textContent = Array.from(name)[0] || '👤';
+      document.getElementById('profile-nick').textContent = name;
+
+      const sid = document.getElementById('profile-sid');
+      sid.replaceChildren();
+      sid.append(`🏫 ${user.school || '—'} · ${user.degree || '—'} · ${user.enroll || '—'}`);
+      sid.append(document.createElement('br'));
+      sid.append(`${user.college ? user.college + ' · ' : ''}学号 ${user.studentId || '—'}`);
+
+      const meName = document.querySelector('.nav .me-name');
+      if (meName) meName.textContent = name;
+
+      const meAvatar = document.querySelector('.nav .me .avatar');
+      if (meAvatar) meAvatar.textContent = Array.from(name)[0] || '👤';
+
+      const schoolBtn = document.querySelector('.nav .school');
+      if (schoolBtn) schoolBtn.textContent = `🏫 ${user.school || '中山大学'} ▾`;
+    }
+
+    function renderForm() {
+      nicknameInput.value = user.nickname || '';
+      schoolSelect.value = user.school || '中山大学';
+      degreeSelect.value = user.degree || '本科';
+      enrollSelect.value = user.enroll || '2024 年（秋）';
+      studentIdInput.value = user.studentId || '';
+      emailInput.value = user.email || '';
+      collegeInput.value = user.college || '';
+      bioInput.value = user.bio || '';
+    }
+
+    function renderStats() {
+      document.getElementById('stat-exams').textContent = myExams().length;
+      document.getElementById('stat-posts').textContent = myPosts().length;
+      document.getElementById('stat-likes').textContent = '0';
+    }
+
+    function renderMyExams() {
+      const container = document.getElementById('my-exams-list');
+      container.replaceChildren();
+
+      const list = myExams().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      if (list.length === 0) {
+        container.append(emptyNode('还没有上传真题'));
+        return;
+      }
+
+      list.forEach(exam => {
+        const item = document.createElement('article');
+        item.className = 'myitem';
+
+        const file = document.createElement('div');
+        file.className = 'file';
+        file.textContent = fileLabel(exam.file || '');
+
+        const info = document.createElement('div');
+        info.className = 't';
+
+        const title = document.createElement('b');
+        title.textContent = exam.name || '未命名真题';
+
+        const meta = document.createElement('span');
+        meta.className = 'meta';
+        meta.textContent = `${exam.subject || '—'} · ${exam.semester || '—'} · ${exam.file || '—'}`;
+
+        info.append(title, meta);
+
+        const approved = exam.status === 'approved';
+        const status = document.createElement('span');
+        status.className = 'st ' + (approved ? 'st-ok' : 'st-wait');
+        status.textContent = approved ? '已审核' : '审核中';
+
+        item.append(file, info, status);
+        container.append(item);
+      });
+    }
+
+    function renderMyPosts() {
+      const container = document.getElementById('my-posts-list');
+      container.replaceChildren();
+
+      const list = myPosts().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      if (list.length === 0) {
+        container.append(emptyNode('还没有发过帖子'));
+        return;
+      }
+
+      list.forEach(post => {
+        const item = document.createElement('article');
+        item.className = 'postmini';
+
+        const info = document.createElement('div');
+
+        const title = document.createElement('b');
+        title.textContent = post.title || '无标题';
+
+        const section = SECTION_META[post.section] || {
+          cls: '',
+          label: post.section || '帖子'
+        };
+
+        const tag = document.createElement('span');
+        tag.className = 'tag ' + section.cls;
+        tag.textContent = section.label;
+
+        const meta = document.createElement('div');
+        meta.className = 'meta';
+        meta.textContent = `${formatTime(post.createdAt)} · ${post.section || '—'}`;
+
+        info.append(title, tag, meta);
+        item.append(info);
+        container.append(item);
+      });
+    }
+
+    function renderAll() {
+      if (!user) return;
+      renderCard();
+      renderForm();
+      renderStats();
+      renderMyExams();
+      renderMyPosts();
+    }
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!user) return;
+
+      const nickname = nicknameInput.value.trim();
+
+      if (!nickname) {
+        showMsg('请输入昵称', 'err');
+        nicknameInput.focus();
+        return;
+      }
+      if (nickname.length < 2 || nickname.length > 16) {
+        showMsg('昵称需为 2～16 个字符', 'err');
+        nicknameInput.focus();
+        return;
+      }
+
+      const accounts = loadJSON(ACCOUNT_KEY, []);
+      const duplicated = accounts.some(account =>
+        String(account.id) !== String(user.id) && account.nickname === nickname
+      );
+      if (duplicated) {
+        showMsg('该昵称已被使用，请换一个', 'err');
+        return;
+      }
+
+      const oldNickname = user.nickname;
+      const result = CampusAuth.updateCurrentUser({
+        nickname,
+        school: schoolSelect.value,
+        degree: degreeSelect.value,
+        enroll: enrollSelect.value,
+        college: collegeInput.value.trim(),
+        bio: bioInput.value.trim()
+      });
+
+      if (!result.ok) {
+        showMsg(result.message || '保存失败', 'err');
+        return;
+      }
+
+      user = result.user;
+      window.currentUser = user;
+
+      // 昵称变了：同步真题上传人、社区帖子作者
+      if (oldNickname && oldNickname !== nickname) {
+        const exams = loadJSON(EXAM_KEY, []);
+        let examsChanged = false;
+        exams.forEach(exam => {
+          if (String(exam.uploaderId) === String(user.id)) {
+            exam.uploader = nickname;
+            examsChanged = true;
+          }
+        });
+        if (examsChanged) saveJSON(EXAM_KEY, exams);
+
+        const posts = loadJSON(POST_KEY, []);
+        let postsChanged = false;
+        posts.forEach(post => {
+          if (String(post.authorId) === String(user.id) ||
+              (!post.authorId && post.author === oldNickname)) {
+            post.author = nickname;
+            postsChanged = true;
+          }
+        });
+        if (postsChanged) saveJSON(POST_KEY, posts);
+      }
+
+      renderAll();
+      showMsg('保存成功', 'ok');
+    });
+
+    // 密码修改功能暂未开启，先阻止页面刷新
+    document.querySelector('.sec-pwd').addEventListener('submit', event => {
+      event.preventDefault();
+      showMsg('密码校验暂未开启，暂时不需要修改密码', 'err');
+    });
+
+    renderAll();
+  </script>
+
+</body>
+</html>

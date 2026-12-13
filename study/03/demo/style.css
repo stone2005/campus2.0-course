@@ -1,0 +1,266 @@
+/* =========================================================
+ * 第 3 周 Demo · 样式
+ * 说明：这份 CSS 和你们 study/02 的写法保持一致（CSS 变量 + 语义类名）
+ *      本周重点在 JS，样式不需要背，能看懂结构即可
+ * ======================================================= */
+
+:root {
+  --brand: #2F6BFF;
+  --brand-soft: #EEF3FF;
+  --ink: #1C1F26;
+  --sub: #6B7280;
+  --line: #E5E8EF;
+  --bg: #F5F7FB;
+  --good: #17A673;
+  --danger: #E24B4A;
+  --warn: #B7791F;
+  --r-md: 12px;
+  --r-sm: 8px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.7 "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+
+.wrap {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* ---- 顶栏 ---- */
+.top {
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 20px;
+}
+.top .wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 58px;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: none;
+}
+.logo .mark {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-sm);
+  background: var(--brand);
+  color: #fff;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.badge {
+  padding: 2px 10px;
+  border-radius: 20px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 12px;
+}
+
+/* ---- 主区 ---- */
+.main { padding-bottom: 40px; }
+
+.panel {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+.ptitle {
+  margin: 0 0 16px;
+  font-size: 18px;
+}
+
+/* ---- 提示条：三种状态 ---- */
+.tip {
+  padding: 10px 16px;
+  border-radius: var(--r-sm);
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+.tip.info    { background: var(--brand-soft); color: var(--brand); }
+.tip.success { background: #E7F7F0; color: var(--good); }
+.tip.error   { background: #FDECEC; color: var(--danger); }
+
+/* ---- 表单 ---- */
+.frow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.field { margin-bottom: 14px; }
+.field label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  color: var(--sub);
+}
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  font: inherit;
+  color: inherit;
+  background: #fff;
+}
+.field textarea { resize: vertical; }
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: var(--brand);
+}
+
+/* 校验失败时，JS 会给输入框加这个 class */
+.field input.invalid,
+.field textarea.invalid { border-color: var(--danger); }
+
+/* JS 插入的错误提示节点 */
+.err {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--danger);
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+}
+.btn {
+  padding: 9px 22px;
+  border-radius: var(--r-sm);
+  border: 1px solid transparent;
+  font: inherit;
+  cursor: pointer;
+}
+.btn.primary { background: var(--brand); color: #fff; }
+.btn.ghost   { background: #fff; border-color: var(--line); color: var(--sub); }
+.btn:disabled { opacity: .6; cursor: not-allowed; }
+
+/* ---- 搜索栏 ---- */
+.topbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.kw { flex: 1; }
+.kw, .filter {
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  font: inherit;
+  background: #fff;
+}
+.count {
+  font-size: 13px;
+  color: var(--sub);
+  white-space: nowrap;
+}
+
+/* ---- 帖子列表 ---- */
+.feed {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.post {
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 14px 16px;
+  transition: border-color .15s;
+}
+.post:hover { border-color: var(--brand); }
+.post h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.post .body {
+  margin: 0 0 10px;
+  color: #374151;
+  white-space: pre-wrap;   /* 保留用户输入的换行 */
+  word-break: break-word;
+}
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--sub);
+}
+.tag {
+  padding: 2px 8px;
+  border-radius: 20px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 12px;
+}
+.ops {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+}
+.ops button {
+  border: none;
+  background: none;
+  color: var(--sub);
+  font: inherit;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+.ops button:hover { background: var(--bg); }
+.ops button.del:hover { color: var(--danger); }
+
+/* 空状态 */
+.empty {
+  border: 1px dashed var(--line);
+  border-radius: var(--r-md);
+  padding: 36px 16px;
+  text-align: center;
+  color: var(--sub);
+}
+
+/* ---- 页脚 ---- */
+.foot {
+  border-top: 1px solid var(--line);
+  background: #fff;
+  padding: 16px 0 28px;
+}
+.foot p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--sub);
+}
+
+/* ---- 响应式（顺便复习上一周的内容） ---- */
+@media (max-width: 640px) {
+  .frow { grid-template-columns: 1fr; }
+  .topbar { flex-wrap: wrap; }
+}

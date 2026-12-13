@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>校内网 2.0 · 第 3 周 Demo：从静态表单到动态页面</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!--
+  ============================================================
+  第 3 周 Demo：Mini 社区
+  ------------------------------------------------------------
+  这个页面演示本周四件核心能力：
+    ① DOM 渲染：帖子列表不是写死在 HTML 里，而是 JS 根据数据画出来的
+    ② 事件监听：submit / input / click（含事件委托）
+    ③ 表单处理：FormData 取值 + 自定义校验 + 错误提示
+    ④ 假后台 + 异步：Promise / async-await，取到返回再改页面
+
+  看代码顺序建议：先看 body 结构，再看 js/app.js
+  ============================================================
+-->
+
+  <header class="top">
+    <div class="wrap">
+      <a class="logo" href="#"><span class="mark">校</span>校内网 2.0</a>
+      <span class="badge">第 3 周 Demo</span>
+    </div>
+  </header>
+
+  <main class="wrap main">
+
+    <!-- ① 全局提示条：加载中 / 成功 / 失败 三种状态共用一个位置 -->
+    <div id="tip" class="tip" hidden></div>
+
+    <!-- ② 发帖表单 -->
+    <section class="panel">
+      <h2 class="ptitle">发布新帖</h2>
+
+      <form id="postForm" class="post-form" novalidate>
+        <!-- novalidate：关掉浏览器自带的校验气泡，练习用 JS 自己校验 -->
+
+        <div class="frow">
+          <div class="field">
+            <label for="author">昵称</label>
+            <input id="author" name="author" type="text" placeholder="2-16 个字符">
+          </div>
+          <div class="field">
+            <label for="section">版块</label>
+            <select id="section" name="section">
+              <option value="二手闲置">二手闲置</option>
+              <option value="失物招领">失物招领</option>
+              <option value="学习互助">学习互助</option>
+              <option value="校园活动">校园活动</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="title">标题</label>
+          <input id="title" name="title" type="text" placeholder="至少 2 个字">
+        </div>
+
+        <div class="field">
+          <label for="body">正文</label>
+          <textarea id="body" name="body" rows="3" placeholder="至少 5 个字，最多 200 字"></textarea>
+        </div>
+
+        <div class="actions">
+          <button type="button" id="resetBtn" class="btn ghost">清空</button>
+          <button type="submit" id="submitBtn" class="btn primary">发布</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ③ 搜索与筛选 -->
+    <section class="panel">
+      <div class="topbar">
+        <input id="kw" class="kw" type="search" placeholder="搜索标题或正文（输入即筛选）">
+        <select id="filter" class="filter">
+          <option value="">全部版块</option>
+          <option value="二手闲置">二手闲置</option>
+          <option value="失物招领">失物招领</option>
+          <option value="学习互助">学习互助</option>
+          <option value="校园活动">校园活动</option>
+        </select>
+        <span id="count" class="count">共 0 条</span>
+      </div>
+
+      <!-- ④ 帖子列表：HTML 里只有一个空容器，内容全靠 JS 渲染 -->
+      <ul id="feed" class="feed"></ul>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p>打开 DevTools → Application → Local Storage，可以看到数据真的存下来了。</p>
+    </div>
+  </footer>
+
+  <!-- script 放在 </body> 前：保证执行时页面元素已经存在 -->
+  <script src="js/app.js"></script>
+</body>
+</html>

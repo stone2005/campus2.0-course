@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>注册 · 校内网 2.0 学习版</title>
+  <link rel="stylesheet" href="assets/tokens.css">
+  <script src="assets/auth.js"></script>
+  <style>
+    /* ============================================================
+       基础：整页垂直水平居中
+       ============================================================ */
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ============================================================
+       注册卡片
+       ============================================================ */
+    .card {
+      width: 400px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      padding: 36px 40px;
+      box-shadow: var(--shadow);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 17px;
+      justify-content: center;
+      margin-bottom: 6px;
+    }
+
+    .logo .mark {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--r-sm);
+      background: var(--brand);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+    }
+
+    .sub {
+      text-align: center;
+      color: var(--ink-3);
+      font-size: 12.5px;
+      margin-bottom: 26px;
+    }
+
+    /* ============================================================
+       表单字段
+       ============================================================ */
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      color: var(--ink-2);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .field .req {
+      color: var(--danger);
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      height: 44px;
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      padding: 0 14px;
+      font-size: 14px;
+      outline: none;
+      background: #fff;
+      box-sizing: border-box;
+      color: var(--ink);
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--brand);
+    }
+
+    /* 校验失败：红色边框 */
+    .field input.invalid,
+    .field select.invalid {
+      border-color: var(--danger);
+    }
+
+    .field input.invalid:focus,
+    .field select.invalid:focus {
+      border-color: var(--danger);
+    }
+
+    /* 字段下方的错误提示 */
+    .err {
+      display: none;
+      font-size: 11.5px;
+      color: var(--danger);
+      margin-top: 4px;
+    }
+
+    .err.show {
+      display: block;
+    }
+
+    /* 验证码：输入框 + 按钮横向排列 */
+    .vrow {
+      display: flex;
+      gap: 10px;
+    }
+
+    .vrow input {
+      flex: 1;
+    }
+
+    .vbtn {
+      height: 44px;
+      padding: 0 16px;
+      border: 1px solid var(--brand);
+      border-radius: var(--r-md);
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .hint {
+      font-size: 11.5px;
+      color: var(--ink-3);
+      margin-top: 4px;
+    }
+
+    /* 两列字段行 */
+    .frow {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    /* 协议勾选行 */
+    .agree {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      font-size: 12px;
+      color: var(--ink-2);
+      margin: 4px 0 18px;
+    }
+
+    .agree a {
+      color: var(--brand);
+      text-decoration: none;
+    }
+
+    .btn {
+      width: 100%;
+      height: 46px;
+      border: none;
+      border-radius: var(--r-md);
+      background: var(--brand);
+      color: #fff;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* 提交中：禁用状态 */
+    .btn:disabled {
+      background: var(--ink-3);
+      cursor: not-allowed;
+    }
+
+    /* 提交状态提示条：加载中 / 成功 / 失败 */
+    .tip {
+      padding: 10px 14px;
+      border-radius: var(--r-sm);
+      margin-bottom: 14px;
+      font-size: 12.5px;
+    }
+
+    .tip.info {
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    .tip.success {
+      background: #E7F7F0;
+      color: var(--good);
+    }
+
+    .tip.error {
+      background: #FDECEC;
+      color: var(--danger);
+    }
+
+    .alt {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+
+    .alt a {
+      color: var(--brand);
+      text-decoration: none;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="card">
+    <div class="logo">
+      <span class="mark" aria-hidden="true">校</span>
+      校内网 2.0
+    </div>
+    <div class="sub">注册需校园邮箱验证 · 首批面向广东 3 所高校</div>
+
+    <form action="#" id="register-form" novalidate>
+      <div class="field">
+        <label for="school">学校 <span class="req">*</span></label>
+        <select id="school">
+          <option>中山大学</option>
+          <option>华南理工大学</option>
+          <option>哈尔滨工业大学（深圳）</option>
+        </select>
+        <div class="hint">必填，暂不做学籍验证 · 同一学历只能注册一所学校</div>
+      </div>
+
+      <div class="frow">
+        <div class="field">
+          <label for="degree">学历阶段 <span class="req">*</span></label>
+          <select id="degree">
+            <option>本科</option>
+            <option>硕士</option>
+            <option>博士</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="enroll">入学时间 <span class="req">*</span></label>
+          <select id="enroll">
+            <option>2024 年（秋）</option>
+            <option selected>2025 年（秋）</option>
+            <option>2026 年（秋）</option>
+            <option>更早</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="student-id">学号 <span class="req">*</span></label>
+        <input id="student-id" type="text" placeholder="如 23331000">
+        <div class="err" id="err-student-id"></div>
+      </div>
+
+      <div class="field">
+        <label for="campus-email">校园邮箱 <span class="req">*</span></label>
+        <input id="campus-email" type="text" placeholder="如 lexin@mail.sysu.edu.cn">
+        <div class="err" id="err-campus-email"></div>
+        <div class="hint">仅接受本校邮箱后缀，用于身份验证</div>
+      </div>
+
+      <div class="field">
+        <label for="nickname">昵称 <span class="req">*</span></label>
+        <input id="nickname" type="text" placeholder="社区里显示的名字">
+        <div class="err" id="err-nickname"></div>
+      </div>
+
+      <div class="field">
+        <label for="code">验证码 <span class="req">*</span></label>
+        <div class="vrow">
+          <input id="code" type="text" placeholder="邮箱收到的 6 位验证码">
+          <button class="vbtn" type="button">获取验证码</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="password">设置密码 <span class="req">*</span></label>
+        <input id="password" type="password" placeholder="8–20 位，含字母和数字">
+        <div class="err" id="err-password"></div>
+      </div>
+
+      <div class="field">
+        <label for="password2">确认密码 <span class="req">*</span></label>
+        <input id="password2" type="password" placeholder="再次输入密码">
+        <div class="err" id="err-password2"></div>
+      </div>
+
+      <div class="agree">
+        <input type="checkbox" id="agree" checked>
+        <label for="agree">
+          我已阅读并同意 <a href="#">《用户协议》</a> 与 <a href="#">《隐私政策》</a>，并承诺上传内容不侵犯他人版权
+        </label>
+      </div>
+      <div class="err" id="err-agree"></div>
+
+      <!-- 提交状态提示条：加载中 / 成功 / 失败共用一个位置 -->
+      <div class="tip" id="form-tip" role="status" hidden></div>
+
+      <button class="btn" type="submit" id="submit-btn">注 册</button>
+    </form>
+
+    <div class="alt">已有账号？<a href="login-d.html">直接登录</a></div>
+  </main>
+
+  <script type="module">
+      var form = document.getElementById('register-form');
+
+      var inputs = {
+        studentId: document.getElementById('student-id'),
+        email: document.getElementById('campus-email'),
+        nickname: document.getElementById('nickname'),
+        password: document.getElementById('password'),
+        password2: document.getElementById('password2'),
+        agree: document.getElementById('agree')
+      };
+
+      var errEls = {
+        studentId: document.getElementById('err-student-id'),
+        email: document.getElementById('err-campus-email'),
+        nickname: document.getElementById('err-nickname'),
+        password: document.getElementById('err-password'),
+        password2: document.getElementById('err-password2'),
+        agree: document.getElementById('err-agree')
+      };
+
+      var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      /* =====================================================================
+       * 假后台：用 Promise 模拟一个「忙了几百毫秒」的服务器
+       * 统一返回格式 { ok, data?, message? }，将来换真后台时调用方不用改
+       * ===================================================================== */
+      var ACCOUNTS_KEY = 'campus.accounts';   // 假后台的「数据库」：已注册账号
+      var USER_KEY = 'campus.user';           // 当前登录用户缓存
+
+      function delay(ms) {
+        return new Promise(function (resolve) {
+          setTimeout(resolve, ms);
+        });
+      }
+
+      function loadAccounts() {
+        try {
+          return JSON.parse(localStorage.getItem(ACCOUNTS_KEY)) ?? [];
+        } catch (err) {
+          console.error('本地账号数据读取失败，已重置：', err);
+          return [];
+        }
+      }
+
+      var api = {
+        async register(data) {
+          await delay(600);                    // 假装服务器处理了 600ms
+
+          // 服务端校验：前端校验可以被绕过，后台永远要再查一遍
+          if (!/^\d+$/.test(data.studentId)) {
+            return { ok: false, message: '学号不能为空，且必须全部为数字' };
+          }
+          if (!data.nickname || data.nickname.length < 2 || data.nickname.length > 16) {
+            return { ok: false, message: '昵称需为 2～16 个字符' };
+          }
+          if (!EMAIL_RE.test(data.email)) {
+            return { ok: false, message: '邮箱格式不正确' };
+          }
+          if (data.password.length < 8 ||
+              !/[A-Za-z]/.test(data.password) ||
+              !/[0-9]/.test(data.password)) {
+            return { ok: false, message: '密码至少 8 位，且需同时包含字母和数字' };
+          }
+
+          var accounts = loadAccounts();
+
+          if (accounts.some(function (account) {
+            return account.studentId === data.studentId;
+          })) {
+            return { ok: false, message: '该学号已注册，请直接登录' };
+          }
+
+          if (accounts.some(function (account) {
+            return account.email.toLowerCase() === data.email.toLowerCase();
+          })) {
+            return { ok: false, message: '该邮箱已注册，请直接登录' };
+          }
+
+          if (accounts.some(function (account) {
+            return account.nickname === data.nickname;
+          })) {
+            return { ok: false, message: '该昵称已被使用，请换一个' };
+          }
+
+          // 演示用：只保存简单散列，不保存明文密码
+          var user = {
+            id: Date.now(),
+            school: data.school,
+            degree: data.degree,
+            enroll: data.enroll,
+            studentId: data.studentId,
+            email: data.email,
+            nickname: data.nickname,
+            passwordHash: CampusAuth.hashPassword(data.password),
+            createdAt: Date.now()
+          };
+
+          accounts.push(user);
+          localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+          return { ok: true, data: CampusAuth.publicUser(user) };
+        }
+      };
+
+      // 按表单从上到下的顺序校验，返回 { 字段名: 错误文案 }
+      function validate() {
+        var errors = {};
+
+        // 1. 学号：必填，且全部为数字
+        var studentId = inputs.studentId.value.trim();
+        if (!studentId) {
+          errors.studentId = '请输入学号';
+        } else if (!/^\d+$/.test(studentId)) {
+          errors.studentId = '学号必须全部为数字';
+        }
+
+        // 2. 邮箱格式
+        var email = inputs.email.value.trim();
+        if (!email) {
+          errors.email = '请输入校园邮箱';
+        } else if (!EMAIL_RE.test(email)) {
+          errors.email = '邮箱格式不正确，如 lexin@mail.sysu.edu.cn';
+        }
+
+        // 3. 昵称必填，2～16 个字符
+        var nickname = inputs.nickname.value.trim();
+        if (!nickname) {
+          errors.nickname = '请输入昵称';
+        } else if (nickname.length < 2 || nickname.length > 16) {
+          errors.nickname = '昵称需为 2～16 个字符';
+        }
+
+        // 4. 密码至少 8 位，且同时包含字母和数字
+        var password = inputs.password.value;
+        if (password.length < 8) {
+          errors.password = '密码至少 8 位';
+        } else if (!/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
+          errors.password = '密码必须同时包含字母和数字';
+        }
+
+        // 5. 两次密码一致
+        if (!inputs.password2.value) {
+          errors.password2 = '请再次输入密码';
+        } else if (inputs.password2.value !== password) {
+          errors.password2 = '两次输入的密码不一致';
+        }
+
+        // 6. 必须勾选协议
+        if (!inputs.agree.checked) {
+          errors.agree = '请先阅读并同意《用户协议》与《隐私政策》';
+        }
+
+        return errors;
+      }
+
+      function renderErrors(errors) {
+        Object.keys(inputs).forEach(function (key) {
+          var message = errors[key] || '';
+          errEls[key].textContent = message;
+          errEls[key].classList.toggle('show', message !== '');
+          inputs[key].classList.toggle('invalid', message !== '');
+        });
+      }
+
+      // 提交状态提示条（type: info / success / error）
+      function renderTip(type, text) {
+        var tip = document.getElementById('form-tip');
+        if (!text) {
+          tip.hidden = true;
+          tip.textContent = '';
+          tip.className = 'tip';
+          return;
+        }
+        tip.hidden = false;
+        tip.className = 'tip ' + type;
+        tip.textContent = text;             // 提示语也用 textContent，防 XSS
+      }
+
+      // 用户重新输入时，清掉该字段的错误提示
+      Object.keys(inputs).forEach(function (key) {
+        var eventName = key === 'agree' ? 'change' : 'input';
+        inputs[key].addEventListener(eventName, function () {
+          errEls[key].textContent = '';
+          errEls[key].classList.remove('show');
+          inputs[key].classList.remove('invalid');
+        });
+      });
+
+      form.addEventListener('submit', async function (event) {
+        event.preventDefault();             // ★ 全程不刷新页面
+
+        var btn = document.getElementById('submit-btn');
+        if (btn.disabled) return;           // 防止重复提交（例如按回车）
+
+        var errors = validate();
+        renderErrors(errors);
+
+        // 聚焦第一个出错的字段
+        var firstKey = Object.keys(inputs).filter(function (key) {
+          return errors[key];
+        })[0];
+
+        if (firstKey) {
+          renderTip('', '');                // 清掉上一次的成功 / 失败提示
+          inputs[firstKey].focus();
+          return;
+        }
+
+        // 校验通过：收集要提交的数据
+        var data = {
+          school: document.getElementById('school').value,
+          degree: document.getElementById('degree').value,
+          enroll: document.getElementById('enroll').value,
+          studentId: document.getElementById('student-id').value.trim(),
+          email: inputs.email.value.trim(),
+          nickname: inputs.nickname.value.trim(),
+          password: inputs.password.value,
+          code: document.getElementById('code').value.trim()
+        };
+
+        // UI 状态①：提交中
+        btn.disabled = true;
+        btn.textContent = '提交中…';
+        renderTip('info', '正在提交…');
+
+        try {
+          var res = await api.register(data);   // 等假后台返回
+
+          if (!res.ok) {                        // 状态③：后台返回失败
+            renderTip('error', res.message || '注册失败，请重试');
+            return;
+          }
+
+          // 状态②：注册成功，把用户信息存进 localStorage
+          localStorage.setItem(USER_KEY, JSON.stringify(res.data));
+          renderTip('success', '注册成功！欢迎加入校内网，' + res.data.nickname);
+        } catch (err) {
+          console.error('注册失败：', err);
+          renderTip('error', '出了点问题，请稍后再试');
+        } finally {
+          // 不管成功还是失败，按钮都要恢复
+          btn.disabled = false;
+          btn.textContent = '注 册';
+        }
+      });
+  </script>
+
+</body>
+</html>

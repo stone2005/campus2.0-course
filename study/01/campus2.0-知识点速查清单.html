@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>校内网 2.0 · 原型知识点速查清单</title>
+<style>
+  :root{
+    --brand:#2F6BFF; --brand-soft:#EEF3FF; --ink:#1C1F26; --ink-2:#4A5160; --ink-3:#9AA2B1;
+    --line:#E4E7EC; --bg:#F5F6F8; --card:#FFFFFF; --good:#0F9D58; --danger:#E24B4A; --warn:#C47F17;
+    --r-sm:8px; --r-md:12px; --r-lg:16px; --r-pill:999px;
+    --shadow:0 1px 2px rgba(16,24,40,.05);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink); font-size:14px; line-height:1.65;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  }
+  a{color:var(--brand); text-decoration:none;}
+  a:hover{text-decoration:underline;}
+
+  /* 顶部条 */
+  .topbar{
+    height:56px; background:var(--card); border-bottom:1px solid var(--line);
+    display:flex; align-items:center; gap:26px; padding:0 32px; position:sticky; top:0; z-index:10;
+  }
+  .topbar .logo{display:flex; align-items:center; gap:8px; font-weight:700; font-size:16px;}
+  .topbar .mark{
+    width:28px; height:28px; border-radius:var(--r-sm); background:var(--brand); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-size:14px;
+  }
+  .topbar .meta{margin-left:auto; font-size:13px; color:var(--ink-3);}
+
+  .wrap{max-width:1200px; margin:0 auto; padding:28px 32px 72px; display:block;}
+  h1{margin:0; font-size:24px;}
+  .sub{color:var(--ink-3); font-size:13px; margin:6px 0 20px;}
+
+  /* 概览条 */
+  .stats{display:flex; flex-wrap:wrap; gap:12px; margin-bottom:24px;}
+  .stat{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--r-md);
+    padding:12px 18px; box-shadow:var(--shadow); display:flex; align-items:baseline; gap:8px;
+  }
+  .stat b{font-size:22px; color:var(--brand);}
+  .stat span{font-size:13px; color:var(--ink-2);}
+
+  /* 章节 */
+  .sec{margin-bottom:28px;}
+  .sec > h2{
+    font-size:19px; margin:0 0 4px; padding-top:24px;
+    display:flex; align-items:baseline; gap:10px;
+  }
+  .sec > h2 .num{
+    font-size:13px; font-weight:600; color:#fff; background:var(--brand);
+    border-radius:var(--r-pill); padding:2px 10px;
+  }
+  .sec > h2 .cnt{font-size:13px; color:var(--ink-3); font-weight:400;}
+  h3{font-size:15px; margin:20px 0 8px; color:var(--ink);}
+  h3 .c{font-size:12px; color:var(--ink-3); font-weight:400; margin-left:6px;}
+
+  /* 表格 */
+  .panel{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--r-md);
+    overflow:hidden; box-shadow:var(--shadow);
+  }
+  table{width:100%; border-collapse:collapse;}
+  th{background:var(--brand-soft); color:var(--ink); font-size:13px; text-align:left; padding:9px 14px; white-space:nowrap;}
+  td{border-bottom:1px solid var(--line); padding:9px 14px; vertical-align:top;}
+  tr:last-child td{border-bottom:none;}
+  td.k{white-space:nowrap;}
+  code{
+    font-family:"JetBrains Mono",SFMono-Regular,Menlo,Consolas,monospace; font-size:12.5px;
+    background:rgba(47,107,255,.07); color:#1F4FD0; padding:1.5px 6px; border-radius:5px;
+    white-space:nowrap;
+  }
+  td.n{font-size:12.5px; color:var(--ink-2); white-space:nowrap;}
+  td.n em{font-style:normal; color:var(--ink-3);}
+  .tag{
+    display:inline-block; font-size:11.5px; font-weight:600; padding:1px 7px;
+    border-radius:var(--r-pill); margin-right:4px;
+  }
+  .tag.todo{background:rgba(226,75,74,.10); color:var(--danger);}
+  .tag.all{background:rgba(15,157,88,.10); color:var(--good);}
+
+  /* 提示条 */
+  .note{
+    border-left:4px solid var(--brand); background:rgba(47,107,255,.06); border-radius:0 var(--r-md) var(--r-md) 0;
+    padding:11px 16px; margin:12px 0 0; font-size:13.5px; color:var(--ink);
+  }
+  .note.danger{border-left-color:var(--danger); background:rgba(226,75,74,.07);}
+  .note b{color:var(--brand);}
+  .note.danger b{color:var(--danger);}
+
+  /* 令牌 */
+  .tokens{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;}
+  .tk{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--r-pill);
+    padding:4px 12px; font-size:12.5px; color:var(--ink-2);
+  }
+  .tk code{background:none; padding:0; color:var(--ink-2);}
+
+  /* 资源 */
+  .res td.u{font-size:12.5px; word-break:break-all; color:var(--brand);}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo"><span class="mark">校</span>校内网 2.0 · 知识点速查</div>
+  <div class="meta">依据 P0–P14 共 15 页原型 + tokens.css 全量扫描</div>
+</div>
+
+<div class="wrap">
+
+  <h1>原型知识点速查清单</h1>
+  <p class="sub">页面标注中，<b>全</b> = 所有页面都出现；<b>P4</b> = 只有第 4 号页出现。<span class="tag todo">补</span> 标记的是原型为简化而省略、但正式开发必须补齐的知识点。</p>
+
+  <div class="stats">
+    <div class="stat"><b>32</b><span>HTML 知识点</span></div>
+    <div class="stat"><b>60</b><span>CSS 知识点</span></div>
+    <div class="stat"><b>5</b><span>布局套路</span></div>
+    <div class="stat"><b>14</b><span>学习资源</span></div>
+  </div>
+
+  <!-- ===================== 一、HTML ===================== -->
+  <div class="sec">
+    <h2><span class="num">一</span>HTML 知识点 <span class="cnt">共 34 条</span></h2>
+
+    <h3>1.1 文档骨架 <span class="c">全站每页都有，7 条</span></h3>
+    <div class="panel">
+      <table>
+        <tr><th style="width:46%">知识点</th><th style="width:16%">出现页面</th><th>一句话</th></tr>
+        <tr><td class="k"><code>&lt;!DOCTYPE html&gt;</code></td><td class="n"><span class="tag all">全</span></td><td>声明用 HTML5 标准解析</td></tr>
+        <tr><td class="k"><code>&lt;html lang="zh-CN"&gt;</code></td><td class="n"><span class="tag all">全</span></td><td>声明页面语言，影响朗读与翻译</td></tr>
+        <tr><td class="k"><code>&lt;head&gt;</code></td><td class="n"><span class="tag all">全</span></td><td>存放「不给用户看」的元信息</td></tr>
+        <tr><td class="k"><code>&lt;meta charset="UTF-8"&gt;</code></td><td class="n"><span class="tag all">全</span></td><td>不写会中文乱码</td></tr>
+        <tr><td class="k"><code>&lt;meta name="viewport"&gt;</code></td><td class="n"><span class="tag all">全</span></td><td>手机端不缩放，响应式前提</td></tr>
+        <tr><td class="k"><code>&lt;title&gt;</code></td><td class="n"><span class="tag all">全</span></td><td>浏览器标签页文字</td></tr>
+        <tr><td class="k"><code>&lt;link rel="stylesheet"&gt;</code></td><td class="n"><span class="tag all">全</span></td><td>外链 <code>tokens.css</code></td></tr>
+      </table>
+    </div>
+
+    <h3>1.2 结构容器与文本 <span class="c">12 条</span></h3>
+    <div class="panel">
+      <table>
+        <tr><th style="width:46%">知识点</th><th style="width:16%">出现页面</th><th>一句话</th></tr>
+        <tr><td class="k"><code>&lt;div&gt;</code></td><td class="n"><span class="tag all">全</span></td><td>通用容器，全项目的主力标签</td></tr>
+        <tr><td class="k"><code>&lt;span&gt;</code></td><td class="n">除 P11</td><td>行内包裹，给一小段文字上色 / 加粗</td></tr>
+        <tr><td class="k"><code>&lt;h1&gt;</code></td><td class="n">P0 P1 P2 P3 P6 P14</td><td>页面主标题，一页只用一个</td></tr>
+        <tr><td class="k"><code>&lt;h2&gt;</code> <code>&lt;h3&gt;</code></td><td class="n">多页</td><td>区块标题</td></tr>
+        <tr><td class="k"><code>&lt;p&gt;</code></td><td class="n">P0 P1 P2 P4 P14</td><td>段落</td></tr>
+        <tr><td class="k"><code>&lt;a href&gt;</code></td><td class="n"><span class="tag all">全</span></td><td>超链接，跨页跳转靠它</td></tr>
+        <tr><td class="k"><code>&lt;b&gt;</code></td><td class="n">多页</td><td>加粗强调</td></tr>
+        <tr><td class="k"><code>&lt;em&gt;</code></td><td class="n">P9</td><td>语义化斜体强调</td></tr>
+        <tr><td class="k"><code>&lt;br&gt;</code></td><td class="n">P5 P6 P8 P10 P14</td><td>强制换行</td></tr>
+        <tr><td class="k"><code>&lt;code&gt;</code></td><td class="n">P0 P14</td><td>等宽字体表示代码</td></tr>
+        <tr><td class="k"><code>&lt;ul&gt;&lt;li&gt;</code> / <code>&lt;ol&gt;&lt;li&gt;</code></td><td class="n">P14 / P0</td><td>无序 / 有序列表</td></tr>
+        <tr><td class="k"><code>&lt;footer&gt;</code></td><td class="n">P1</td><td>全站唯一的语义化标签 <span class="tag todo">补</span></td></tr>
+      </table>
+    </div>
+
+    <h3>1.3 表格 <span class="c">仅后台 P9 + 游客页 P14，5 条</span></h3>
+    <div class="panel">
+      <table>
+        <tr><th style="width:46%">知识点</th><th style="width:16%">出现页面</th><th>一句话</th></tr>
+        <tr><td class="k"><code>&lt;table&gt;</code></td><td class="n">P9 P14</td><td>只有「天然行列」的数据才用它</td></tr>
+        <tr><td class="k"><code>&lt;tr&gt;</code></td><td class="n">P9 P14</td><td>一行</td></tr>
+        <tr><td class="k"><code>&lt;th&gt;</code></td><td class="n">P9 P14</td><td>表头单元格，默认加粗居中</td></tr>
+        <tr><td class="k"><code>&lt;td&gt;</code></td><td class="n">P9 P14</td><td>数据单元格</td></tr>
+        <tr><td class="k"><code>border-collapse: collapse</code></td><td class="n">P9 P14</td><td>合并相邻边框，表格必需</td></tr>
+      </table>
+    </div>
+
+    <h3>1.4 表单 <span class="c">6 条 + 4 条必补</span></h3>
+    <div class="panel">
+      <table>
+        <tr><th style="width:46%">知识点</th><th style="width:16%">出现页面</th><th>一句话</th></tr>
+        <tr><td class="k"><code>&lt;input&gt;</code>（默认 text）</td><td class="n">除 P0 P3</td><td>单行输入框</td></tr>
+        <tr><td class="k"><code>&lt;input type="password"&gt;</code></td><td class="n">P8 P9 P10 P11 P12 P13</td><td>密码，输入显示圆点</td></tr>
+        <tr><td class="k"><code>&lt;input type="checkbox"&gt;</code></td><td class="n">P11 P12</td><td>复选框（同意条款 / 记住我）</td></tr>
+        <tr><td class="k"><code>&lt;select&gt;</code> + <code>&lt;option&gt;</code></td><td class="n">P6 P8 P10 P12</td><td>下拉选择（学校、类型、状态）</td></tr>
+        <tr><td class="k"><code>&lt;label for&gt;</code></td><td class="n">P6 P8 P9 P10 P11 P12 P13</td><td>点文字就能聚焦输入框</td></tr>
+        <tr><td class="k"><code>&lt;button&gt;</code></td><td class="n">除 P0 P7 P8</td><td>按钮</td></tr>
+      </table>
+    </div>
+    <div class="note danger">
+      <b>原型缺、必须补（4 条）</b>：<code>&lt;form action method&gt;</code> 表单容器 · <code>name</code> 字段名（后端靠它收数据）· <code>required</code> 必填校验 · <code>type</code> 精确化（<code>email</code> / <code>file</code> / <code>tel</code>）
+    </div>
+
+    <h3>1.5 其它写法 <span class="c">2 条</span></h3>
+    <div class="panel">
+      <table>
+        <tr><th style="width:46%">知识点</th><th style="width:16%">出现页面</th><th>一句话</th></tr>
+        <tr><td class="k"><code>&lt;style&gt;</code> 页面内嵌样式表</td><td class="n"><span class="tag all">全</span></td><td>卡片式写法，正式项目建议外链</td></tr>
+        <tr><td class="k"><code>style="..."</code> 行内样式</td><td class="n">P0 P2 P3 P5 P6 P9 P10 P12 P13 P14</td><td><span class="tag todo">补</span>应改成类名，否则无法复用</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===================== 二、CSS ===================== -->
+  <div class="sec">
+    <h2><span class="num">二</span>CSS 知识点 <span class="cnt">共 52 条</span></h2>
+
+    <h3>2.1 选择器与语法 <span class="c">10 条</span></h3>
+    <div class="panel">
+      <table>
+        <tr><th style="width:46%">知识点</th><th style="width:16%">出现页面</th><th>一句话</th></tr>
+        <tr><td class="k">标签选择器 <code>body{}</code></td><td class="n"><span class="tag all">全</span></td><td>全局兜底样式</td></tr>
+        <tr><td class="k">类选择器 <code>.card{}</code></td><td class="n"><span class="tag all">全</span></td><td>主力写法，可复用</td></tr>
+        <tr><td class="k">后代选择器 <code>.nav .logo{}</code></td><td class="n"><span class="tag all">全</span></td><td>限定「在导航栏里的 logo」</td></tr>
+        <tr><td class="k">标签+类复合 <code>a.on{}</code></td><td class="n">多页</td><td>精确到「a 标签且带 on 类」</td></tr>
+        <tr><td class="k">分组选择器 <code>h1,h2{}</code></td><td class="n">P6 P8 P11</td><td>多个选择器共用一套样式</td></tr>
+        <tr><td class="k"><code>:hover</code> 悬停</td><td class="n">P0 P1 P2 P4 P7 P11</td><td>鼠标移上去变色</td></tr>
+        <tr><td class="k"><code>:focus</code> 聚焦</td><td class="n">P6 P8 P10 P11 P12 P13</td><td>输入框被选中时高亮</td></tr>
+        <tr><td class="k"><code>:last-child</code></td><td class="n">P1 P3 P6 P9 P14</td><td>常用于「最后一行不要底线」</td></tr>
+        <tr><td class="k"><code>::before</code> / <code>::after</code></td><td class="n">P11</td><td>装饰性伪元素（找回密码页的竖线）</td></tr>
+        <tr><td class="k">未用但必学</td><td class="n">—</td><td><span class="tag todo">补</span>id 选择器 · 子选择器 <code>&gt;</code> · 通配 <code>*</code> · 媒体查询 <code>@media</code></td></tr>
+      </table>
+    </div>
+
+    <h3>2.2 盒模型 <span class="c">13 条</span></h3>
+    <div class="panel">
+      <table>
+        <tr><th style="width:46%">知识点</th><th style="width:16%">出现页面</th><th>一句话</th></tr>
+        <tr><td class="k"><code>width</code> / <code>height</code></td><td class="n"><span class="tag all">全</span></td><td>内容盒宽高</td></tr>
+        <tr><td class="k"><code>min-height</code></td><td class="n">P2 P8 P11 P12 P13 P14</td><td>至少这么高（居中套路必需）</td></tr>
+        <tr><td class="k"><code>max-width</code></td><td class="n">除 P8 P11–P13</td><td>上限宽度，<code>var(--max-w)</code> 控制整页宽度</td></tr>
+        <tr><td class="k"><code>min-width</code></td><td class="n">P4</td><td>下限宽度</td></tr>
+        <tr><td class="k"><code>padding</code>（含四向）</td><td class="n"><span class="tag all">全</span></td><td>内边距，撑开盒子内部</td></tr>
+        <tr><td class="k"><code>margin</code>（含四向）</td><td class="n"><span class="tag all">全</span></td><td>外边距，推开别人</td></tr>
+        <tr><td class="k"><code>margin: 0 auto</code></td><td class="n">11 页</td><td>块级元素水平居中</td></tr>
+        <tr><td class="k"><code>margin-left: auto</code></td><td class="n">P2</td><td>在 Flex 里把元素推到最右</td></tr>
+        <tr><td class="k"><code>border</code> 及 <code>border-bottom/left/top</code></td><td class="n"><span class="tag all">全</span></td><td>边框；下边框最常当分割线</td></tr>
+        <tr><td class="k"><code>border-radius</code></td><td class="n"><span class="tag all">全</span></td><td>圆角；<code>999px</code>=胶囊，<code>50%</code>=圆形头像</td></tr>
+        <tr><td class="k"><code>box-sizing: border-box</code></td><td class="n">P8 P10 P11 P12 P13 P14</td><td><span class="tag todo">补</span>不写则「宽 100% + padding」会撑破父容器</td></tr>
+        <tr><td class="k"><code>box-shadow</code></td><td class="n">P1 P8 P11 P12 P13 P14</td><td>阴影，让卡片浮起来</td></tr>
+        <tr><td class="k"><code>outline: none</code></td><td class="n">10 页</td><td>去掉输入框聚焦时的默认蓝圈</td></tr>
+      </table>
+    </div>
+
+    <h3>2.3 Flex 布局 <span class="c">9 条</span></h3>
+    <div class="panel">
+      <table>
+        <tr><th style="width:46%">知识点</th><th style="width:16%">出现页面</th><th>一句话</th></tr>
+        <tr><td class="k"><code>display: flex</code></td><td class="n">除 P8 P11–P13</td><td>一维排列：导航栏、卡片内部、按钮组</td></tr>
+        <tr><td class="k"><code>display: inline-flex</code></td><td class="n">P14</td><td>行内弹性盒</td></tr>
+        <tr><td class="k"><code>flex-direction: row / column</code></td><td class="n">P1 P4 P5 P7 P9 P10</td><td>横向 / 纵向主轴</td></tr>
+        <tr><td class="k"><code>justify-content</code></td><td class="n"><span class="tag all">全</span></td><td>主轴对齐（center / space-between）</td></tr>
+        <tr><td class="k"><code>align-items: center</code></td><td class="n"><span class="tag all">全</span></td><td>交叉轴对齐（垂直居中主力）</td></tr>
+        <tr><td class="k"><code>align-self</code></td><td class="n">P1 P5</td><td>单个元素单独对齐（聊天气泡靠右）</td></tr>
+        <tr><td class="k"><code>gap</code></td><td class="n"><span class="tag all">全</span></td><td>子元素间距，比 margin 更好用</td></tr>
+        <tr><td class="k"><code>flex-wrap: wrap</code></td><td class="n">P1 P2 P4</td><td>放不下就换行</td></tr>
+        <tr><td class="k"><code>flex: 0 0 80px</code></td><td class="n">P1 P2 P6 P7 P10 P12</td><td>不许放大、不许缩小、基准宽度 —— 头像防挤扁</td></tr>
+      </table>
+    </div>
+
+    <h3>2.4 Grid 布局 <span class="c">2 条</span></h3>
+    <div class="panel">
+      <table>
+        <tr><th style="width:46%">知识点</th><th style="width:16%">出现页面</th><th>一句话</th></tr>
+        <tr><td class="k"><code>display: grid</code></td><td class="n">11 页</td><td>二维栅格：卡片墙、两栏骨架</td></tr>
+        <tr><td class="k"><code>grid-template-columns</code></td><td class="n">11 页</td><td><code>repeat(3,1fr)</code> 三列等宽；<code>220px 1fr</code> 固定左栏 + 自适应右栏</td></tr>
+      </table>
+    </div>
+
+    <h3>2.5 定位 <span class="c">6 条</span></h3>
+    <div class="panel">
+      <table>
+        <tr><th style="width:46%">知识点</th><th style="width:16%">出现页面</th><th>一句话</th></tr>
+        <tr><td class="k"><code>position: relative</code></td><td class="n">7 页</td><td>作为绝对定位的参照系</td></tr>
+        <tr><td class="k"><code>position: absolute</code></td><td class="n">6 页</td><td>脱离文档流：放大镜浮在输入框里、弹窗遮罩</td></tr>
+        <tr><td class="k"><code>position: sticky</code></td><td class="n">P1 P4 P5 P7</td><td>滚动时吸附（侧栏跟随）</td></tr>
+        <tr><td class="k"><code>top</code> <code>right</code> <code>bottom</code> <code>left</code></td><td class="n">多页</td><td>偏移量</td></tr>
+        <tr><td class="k"><code>inset: 0</code></td><td class="n">P14</td><td>四边归零简写（铺满父容器）</td></tr>
+        <tr><td class="k"><code>z-index</code></td><td class="n">P1</td><td>层叠顺序</td></tr>
+      </table>
+    </div>
+
+    <h3>2.6 视觉样式 <span class="c">7 条</span></h3>
+    <div class="panel">
+      <table>
+        <tr><th style="width:46%">知识点</th><th style="width:16%">出现页面</th><th>一句话</th></tr>
+        <tr><td class="k"><code>background</code></td><td class="n"><span class="tag all">全</span></td><td>背景色</td></tr>
+        <tr><td class="k"><code>linear-gradient()</code></td><td class="n">P1 P3 P4 P5 P7 P14</td><td>渐变背景（页头、主视觉）</td></tr>
+        <tr><td class="k"><code>rgba()</code></td><td class="n">P0 P1 P4 P9 P14</td><td>半透明色（遮罩、浅色底）</td></tr>
+        <tr><td class="k"><code>opacity</code></td><td class="n">P1 P2 P4 P9</td><td>整体透明度</td></tr>
+        <tr><td class="k"><code>overflow: hidden</code></td><td class="n">P0 P9</td><td>裁剪溢出内容</td></tr>
+        <tr><td class="k"><code>cursor: pointer</code></td><td class="n">13 页</td><td>鼠标变小手，提示可点</td></tr>
+        <tr><td class="k"><code>transition</code></td><td class="n">P0 P2</td><td>过渡动画（hover 平滑变色）</td></tr>
+      </table>
+    </div>
+
+    <h3>2.7 文字排版 <span class="c">11 条</span></h3>
+    <div class="panel">
+      <table>
+        <tr><th style="width:46%">知识点</th><th style="width:16%">出现页面</th><th>一句话</th></tr>
+        <tr><td class="k"><code>color</code></td><td class="n"><span class="tag all">全</span></td><td>文字色</td></tr>
+        <tr><td class="k"><code>font-family</code></td><td class="n"><span class="tag all">全</span></td><td>字体族，<code>var(--font)</code> 兜底系统中文字体</td></tr>
+        <tr><td class="k"><code>font-size</code></td><td class="n"><span class="tag all">全</span></td><td>字号</td></tr>
+        <tr><td class="k"><code>font-weight: 600 / 700</code></td><td class="n"><span class="tag all">全</span></td><td>加粗</td></tr>
+        <tr><td class="k"><code>font-style: italic</code></td><td class="n">P9</td><td>斜体</td></tr>
+        <tr><td class="k"><code>line-height</code></td><td class="n"><span class="tag all">全</span></td><td>行高，正文舒适值 <code>1.6</code></td></tr>
+        <tr><td class="k"><code>letter-spacing</code></td><td class="n">P7</td><td>字间距（大标题拉开）</td></tr>
+        <tr><td class="k"><code>text-align</code></td><td class="n">8 页</td><td>水平对齐（center / right）</td></tr>
+        <tr><td class="k"><code>text-decoration: none</code></td><td class="n">13 页</td><td>去掉链接下划线</td></tr>
+        <tr><td class="k"><code>white-space: nowrap</code></td><td class="n">P1 P4 P9 P10 P12 P13</td><td>不许换行，长标题被截断</td></tr>
+        <tr><td class="k"><code>vertical-align</code></td><td class="n">P0 P9 P14</td><td>行内元素垂直对齐</td></tr>
+      </table>
+    </div>
+
+    <h3>2.8 CSS 变量 <span class="c">全站视觉统一的根基</span></h3>
+    <div class="panel">
+      <table>
+        <tr><th style="width:46%">知识点</th><th style="width:16%">出现页面</th><th>一句话</th></tr>
+        <tr><td class="k">定义 <code>:root { --brand: #2F6BFF }</code></td><td class="n">tokens.css</td><td>设计令牌，改一处全站生效</td></tr>
+        <tr><td class="k">使用 <code>var(--brand)</code></td><td class="n"><span class="tag all">全</span></td><td>引用变量，建议带兜底 <code>var(--x, #fff)</code></td></tr>
+      </table>
+    </div>
+    <div class="tokens">
+      <span class="tk"><code>--brand</code></span><span class="tk"><code>--brand-deep</code></span><span class="tk"><code>--brand-soft</code></span>
+      <span class="tk"><code>--good</code></span><span class="tk"><code>--warn</code></span><span class="tk"><code>--danger</code></span>
+      <span class="tk"><code>--ink</code></span><span class="tk"><code>--ink-2</code></span><span class="tk"><code>--ink-3</code></span>
+      <span class="tk"><code>--line</code></span><span class="tk"><code>--bg</code></span><span class="tk"><code>--card</code></span>
+      <span class="tk"><code>--r-sm/md/lg/pill</code></span><span class="tk"><code>--shadow</code></span>
+      <span class="tk"><code>--font</code></span><span class="tk"><code>--nav-h</code></span><span class="tk"><code>--max-w</code></span>
+    </div>
+
+    <h3>2.9 五个必须背下来的布局套路</h3>
+    <div class="panel">
+      <table>
+        <tr><th style="width:18%">套路</th><th style="width:52%">代码</th><th>用于</th></tr>
+        <tr><td class="k">整页居中</td><td class="k"><code>body{min-height:100vh;display:flex;align-items:center;justify-content:center}</code></td><td class="n">P8 P11 P12 P13</td></tr>
+        <tr><td class="k">内容限宽居中</td><td class="k"><code>.wrap{max-width:var(--max-w);margin:0 auto;padding:24px 32px}</code></td><td class="n">11 页</td></tr>
+        <tr><td class="k">两栏骨架</td><td class="k"><code>display:grid;grid-template-columns:220px 1fr;gap:20px</code></td><td class="n">P4 P5 P6 P7 P9 P10</td></tr>
+        <tr><td class="k">三列卡片墙</td><td class="k"><code>display:grid;grid-template-columns:repeat(3,1fr);gap:16px</code></td><td class="n">P0 P2 P14</td></tr>
+        <tr><td class="k">吸附侧栏</td><td class="k"><code>.side{position:sticky;top:80px;height:fit-content}</code></td><td class="n">P4 P5 P7 P10</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===================== 三、资源 ===================== -->
+  <div class="sec">
+    <h2><span class="num">三</span>学习资源速查</h2>
+    <div class="panel">
+      <table class="res">
+        <tr><th style="width:22%">知识域</th><th>链接</th></tr>
+        <tr><td class="k">总览入门</td><td class="u"><a href="https://developer.mozilla.org/zh-CN/docs/Learn_web_development" target="_blank" rel="noopener">developer.mozilla.org/zh-CN/docs/Learn_web_development</a></td></tr>
+        <tr><td class="k">HTML 全部标签</td><td class="u"><a href="https://developer.mozilla.org/zh-CN/docs/Web/HTML/Element" target="_blank" rel="noopener">developer.mozilla.org/zh-CN/docs/Web/HTML/Element</a></td></tr>
+        <tr><td class="k">CSS 全部属性</td><td class="u"><a href="https://developer.mozilla.org/zh-CN/docs/Web/CSS/Reference" target="_blank" rel="noopener">developer.mozilla.org/zh-CN/docs/Web/CSS/Reference</a></td></tr>
+        <tr><td class="k">盒模型 / box-sizing</td><td class="u"><a href="https://developer.mozilla.org/zh-CN/docs/Web/CSS/box-sizing" target="_blank" rel="noopener">developer.mozilla.org/zh-CN/docs/Web/CSS/box-sizing</a></td></tr>
+        <tr><td class="k">Flex 布局</td><td class="u"><a href="https://www.ruanyifeng.com/blog/2015/07/flex-grammar.html" target="_blank" rel="noopener">阮一峰《Flex 布局教程》</a></td></tr>
+        <tr><td class="k">Flex 练习游戏</td><td class="u"><a href="https://flexboxfroggy.com/#zh-cn" target="_blank" rel="noopener">Flexbox Froggy（青蛙过河）</a></td></tr>
+        <tr><td class="k">Grid 布局</td><td class="u"><a href="https://www.ruanyifeng.com/blog/2019/03/grid-layout-tutorial.html" target="_blank" rel="noopener">阮一峰《Grid 布局教程》</a></td></tr>
+        <tr><td class="k">Grid 练习游戏</td><td class="u"><a href="https://cssgridgarden.com/#zh-cn" target="_blank" rel="noopener">Grid Garden（种胡萝卜）</a></td></tr>
+        <tr><td class="k">定位 position</td><td class="u"><a href="https://developer.mozilla.org/zh-CN/docs/Web/CSS/position" target="_blank" rel="noopener">developer.mozilla.org/zh-CN/docs/Web/CSS/position</a></td></tr>
+        <tr><td class="k">表格 table</td><td class="u"><a href="https://developer.mozilla.org/zh-CN/docs/Web/HTML/Element/table" target="_blank" rel="noopener">developer.mozilla.org/zh-CN/docs/Web/HTML/Element/table</a></td></tr>
+        <tr><td class="k">表单 form</td><td class="u"><a href="https://developer.mozilla.org/zh-CN/docs/Web/HTML/Element/form" target="_blank" rel="noopener">developer.mozilla.org/zh-CN/docs/Web/HTML/Element/form</a></td></tr>
+        <tr><td class="k">CSS 变量</td><td class="u"><a href="https://developer.mozilla.org/zh-CN/docs/Web/CSS/Using_CSS_custom_properties" target="_blank" rel="noopener">developer.mozilla.org/zh-CN/docs/Web/CSS/Using_CSS_custom_properties</a></td></tr>
+        <tr><td class="k">响应式 @media</td><td class="u"><a href="https://developer.mozilla.org/zh-CN/docs/Web/CSS/CSS_media_queries/Using_media_queries" target="_blank" rel="noopener">developer.mozilla.org/zh-CN/docs/Web/CSS/CSS_media_queries</a></td></tr>
+        <tr><td class="k">系统学 CSS</td><td class="u"><a href="https://web.dev/learn/css" target="_blank" rel="noopener">web.dev/learn/css</a></td></tr>
+      </table>
+    </div>
+    <div class="note">全部链接已实测可访问（HTTP 200）。中文 MDN 若打不开，把网址里的 <code>/zh-CN/</code> 换成 <code>/en-US/</code> 即可。</div>
+  </div>
+
+</div>
+
+</body>
+</html>
