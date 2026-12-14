@@ -38,6 +38,7 @@
 | `study/03` | 动态页面与前后端交互：课件、讲义、逐页讲解、交互演示 |
 | `study/04` | 全栈链路：从浏览器到 Nginx、Node、MySQL，含讲解稿和 PPT 构建脚本 |
 | `study/05` | 从新服务器到上线：Ubuntu 24 部署实战课件 |
+| `study/06` | AI 应用与 Agent：Agent 使用、Skills/MCP、RAG 问答与校园新闻模块 |
 
 ### 重点文件
 
@@ -48,6 +49,8 @@
 - `study/04/第4周-全栈链路.pptx`
 - `study/04/第4周-讲解稿.md`
 - `study/05/从新服务器到上线-后台部署实战.pptx`
+- `study/06/第6周-AI应用与Agent.pptx`
+- `study/06/第6周-AI应用与Agent-讲解稿.md`
 
 ## 🛠 课件生成脚本
 
@@ -55,6 +58,7 @@
 
 - `study/04/build/`：第 4 周 PPT 构建、主题、内容拆分和 QA
 - `study/05/build/`：部署实战 PPT 构建
+- `study/06/build/`：AI 应用与 Agent PPT 构建和 QA
 
 预览图属于本地生成物，不提交到仓库；如需生成，可通过 `PREVIEW_DIR` 指定仓库外目录：
 

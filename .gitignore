@@ -13,7 +13,7 @@ __pycache__/
 **/.claude/
 
 # PPT 自动生成的预览图
-study/04/preview/
+study/*/preview/
 
 # 本地日志
 *.log
